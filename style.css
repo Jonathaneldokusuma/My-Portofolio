@@ -93,8 +93,8 @@ body::before,
   position: fixed;
   left: calc(50% + 132px); /* Nudge a bit more right */
   top: calc(50% + 56px);   /* Nudge a bit more down */
-  width: 900px;
-  height: 900px;
+  width: 500px;
+  height: 500px;
   transform: translate(-50%, -50%);
   z-index: 2;
   pointer-events: none;
