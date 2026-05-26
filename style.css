@@ -87,9 +87,10 @@ body::before,
 }
 
 /* Center radar relative to main content (accounts for sidebar) */
+/* Center radar relative to main content (accounts for sidebar) */
 .hud-radar-bg {
   position: fixed;
-  left: calc(50% - 128px); /* Sidebar is 256px, so offset by half */
+  left: calc(50% - 256px); /* Sidebar is 256px, so offset by full width */
   top: 50%;
   width: 900px;
   height: 900px;
