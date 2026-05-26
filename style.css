@@ -833,6 +833,18 @@ body:has(button:hover) .cursor-follower { width: 50px; height: 50px; border-colo
 }
 .repo-link:hover { color: var(--primary-light); border-color: var(--primary); background: rgba(99,102,241,0.08); }
 
+/* Skeleton loader */
+.repo-skeleton {
+  height: 220px; border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface) 25%, rgba(255,255,255,0.06) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 .gh-view-all { text-align: center; margin-top: 32px; }
 .gh-error {
   text-align: center; padding: 48px 24px; color: var(--text-muted); font-size: 0.9rem;

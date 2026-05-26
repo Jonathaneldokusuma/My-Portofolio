@@ -126,38 +126,162 @@ const counterObserver = new IntersectionObserver((entries) => {
 const heroStats = document.querySelector('.hero-stats');
 if (heroStats) counterObserver.observe(heroStats);
 
-/* ===== PROJECT FILTER ===== */
-const filterBtns = document.querySelectorAll('.filter-btn');
-const projectCards = document.querySelectorAll('.project-card');
-const githubPanel = document.getElementById('githubPanel');
-const manualGrid = document.getElementById('projectsGrid');
-let githubLoaded = false;
+/* ===== GITHUB LIVE REPOS — AUTO LOAD ON PAGE START ===== */
+const GH_USER = 'Jonathaneldokusuma';
+const LANG_COLORS = {
+  JavaScript: '#f1e05a', TypeScript: '#3178c6', PHP: '#4F5D95',
+  Dart: '#00B4AB', HTML: '#e34c26', CSS: '#563d7c', Python: '#3572A5',
+  Java: '#b07219', Kotlin: '#A97BFF', Swift: '#F05138',
+  'C++': '#f34b7d', 'C#': '#178600', Go: '#00ADD8', Rust: '#dea584',
+  Ruby: '#701516', Shell: '#89e051', Vue: '#41b883', Blade: '#f7523f',
+};
 
-filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const filter = btn.dataset.filter;
+function timeAgo(dateStr) {
+  const diff = (Date.now() - new Date(dateStr)) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 2592000) return `${Math.floor(diff / 86400)}d ago`;
+  if (diff < 31536000) return `${Math.floor(diff / 2592000)}mo ago`;
+  return `${Math.floor(diff / 31536000)}y ago`;
+}
 
-    if (filter === 'github') {
-      manualGrid.style.display = 'none';
-      githubPanel.style.display = 'block';
-      if (!githubLoaded) loadGitHubRepos();
-    } else {
-      githubPanel.style.display = 'none';
-      manualGrid.style.display = 'grid';
-      projectCards.forEach(card => {
-        const match = filter === 'all' || card.dataset.cat === filter;
-        card.style.display = match ? '' : 'none';
-        if (match) {
-          card.style.animation = 'none';
-          card.offsetHeight;
-          card.style.animation = 'fadeIn 0.4s ease both';
-        }
+function buildRepoCard(repo) {
+  const langColor = LANG_COLORS[repo.language] || '#64748b';
+  const topics = (repo.topics || []).slice(0, 3);
+  const desc = repo.description
+    ? `<p class="repo-desc">${repo.description}</p>`
+    : `<p class="repo-desc empty">No description provided.</p>`;
+  const lang = repo.language
+    ? `<span class="repo-lang"><span class="lang-dot" style="background:${langColor}"></span>${repo.language}</span>`
+    : '';
+  const topicsHtml = topics.length
+    ? `<div class="repo-topics">${topics.map(t => `<span class="repo-topic">${t}</span>`).join('')}</div>`
+    : '';
+
+  const card = document.createElement('div');
+  card.className = 'repo-card glass-card';
+  card.dataset.lang = repo.language || 'Other';
+  card.innerHTML = `
+    <div class="repo-header">
+      <span class="repo-name">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+        ${repo.name}
+      </span>
+      <span class="repo-visibility ${repo.private ? 'private' : 'public'}">${repo.private ? 'Private' : 'Public'}</span>
+    </div>
+    ${desc}
+    ${topicsHtml}
+    <div class="repo-meta">
+      ${lang}
+      <span class="repo-stat">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${repo.stargazers_count}
+      </span>
+      <span class="repo-stat">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 01-9 9"/></svg>
+        ${repo.forks_count}
+      </span>
+      <span class="repo-updated">Updated ${timeAgo(repo.updated_at)}</span>
+    </div>
+    <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="repo-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      View on GitHub
+    </a>
+  `;
+  return card;
+}
+
+async function loadGitHubRepos() {
+  const grid = document.getElementById('githubGrid');
+  const profileBar = document.getElementById('ghProfileBar');
+  const skeletonGrid = document.getElementById('skeletonGrid');
+  const langFilter = document.getElementById('langFilter');
+
+  try {
+    const [userRes, reposRes] = await Promise.all([
+      fetch(`https://api.github.com/users/${GH_USER}`, { headers: { 'Accept': 'application/vnd.github+json' } }),
+      fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=30&sort=updated`, { headers: { 'Accept': 'application/vnd.github+json' } })
+    ]);
+
+    if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API error');
+    const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
+
+    // Profile bar
+    profileBar.innerHTML = `
+      <img class="gh-avatar" src="${user.avatar_url}" alt="${user.login}" />
+      <div class="gh-profile-info">
+        <h4>${user.name || user.login}</h4>
+        <p>${user.bio || 'Full Stack Developer · App & Web Developer'}</p>
+      </div>
+      <div class="gh-profile-stats">
+        <div class="gh-stat"><strong>${user.public_repos}</strong><span>Repos</span></div>
+        <div class="gh-stat"><strong>${user.followers}</strong><span>Followers</span></div>
+        <div class="gh-stat"><strong>${user.following}</strong><span>Following</span></div>
+      </div>
+    `;
+
+    // Sort by stars then updated
+    const sorted = repos.sort((a, b) =>
+      (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at))
+    );
+
+    // Build language filter dynamically
+    const langs = ['All', ...new Set(sorted.map(r => r.language).filter(Boolean))];
+    langFilter.innerHTML = langs.map((l, i) =>
+      `<button class="filter-btn${i === 0 ? ' active' : ''}" data-lang="${l === 'All' ? 'all' : l}">${l}</button>`
+    ).join('');
+    langFilter.style.display = 'flex';
+
+    // Render cards
+    grid.innerHTML = '';
+    sorted.forEach((repo, i) => {
+      const card = buildRepoCard(repo);
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      grid.appendChild(card);
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, i * 60);
+    });
+
+    // Language filter click
+    langFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      langFilter.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const lang = btn.dataset.lang;
+      grid.querySelectorAll('.repo-card').forEach(card => {
+        card.style.display = (lang === 'all' || card.dataset.lang === lang) ? '' : 'none';
       });
-    }
-  });
-});
+    });
+
+    // Hide skeleton, show grid
+    skeletonGrid.style.display = 'none';
+    grid.style.display = 'grid';
+
+  } catch (err) {
+    skeletonGrid.style.display = 'none';
+    profileBar.innerHTML = '';
+    grid.style.display = 'grid';
+    grid.innerHTML = `
+      <div class="gh-error">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>Could not load GitHub repositories.<br><small>Check your connection or try again later.</small></p>
+        <br>
+        <a href="https://github.com/${GH_USER}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="display:inline-flex">
+          Open GitHub Profile
+        </a>
+      </div>
+    `;
+  }
+}
+
+// Auto-load on page open
+loadGitHubRepos();
 
 // Inject fadeIn keyframe dynamically
 const styleSheet = document.createElement('style');
@@ -256,7 +380,7 @@ document.addEventListener('mousemove', (e) => {
   if (orb2) orb2.style.transform = `translate(${-x * 0.3}px, ${-y * 0.3}px)`;
 });
 
-/* ===== GITHUB LIVE REPOS ===== */
+/* ===== GITHUB LIVE REPOS — AUTO LOAD ON PAGE START ===== */
 const GH_USER = 'Jonathaneldokusuma';
 const LANG_COLORS = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', PHP: '#4F5D95',
