@@ -91,7 +91,7 @@ body::before,
 /* Center radar in viewport to align with hero yellow dot */
 .hud-radar-bg {
   position: fixed;
-  left: calc(50% + 110px); /* Even further nudge right */
+  left: calc(50% + 140px); /* Even further nudge right */
   top: calc(50% + 32px);   /* Keep nudge down */
   width: 900px;
   height: 900px;
