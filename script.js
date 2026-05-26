@@ -198,11 +198,17 @@ async function loadGitHubRepos() {
   const skeletonGrid = document.getElementById('skeletonGrid');
   const langFilter = document.getElementById('langFilter');
 
+  // Abort if GitHub API takes longer than 10 seconds
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+
   try {
+    const opts = { signal: controller.signal, headers: { 'Accept': 'application/vnd.github+json' } };
     const [userRes, reposRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${GH_USER}`, { headers: { 'Accept': 'application/vnd.github+json' } }),
-      fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=30&sort=updated`, { headers: { 'Accept': 'application/vnd.github+json' } })
+      fetch(`https://api.github.com/users/${GH_USER}`, opts),
+      fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=30&sort=updated`, opts)
     ]);
+    clearTimeout(timer);
 
     if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API error');
     const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
