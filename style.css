@@ -86,9 +86,10 @@ body::before,
   pointer-events: none !important;
 }
 
+/* Center radar relative to main content (accounts for sidebar) */
 .hud-radar-bg {
   position: fixed;
-  left: 50%;
+  left: calc(50% - 128px); /* Sidebar is 256px, so offset by half */
   top: 50%;
   width: 900px;
   height: 900px;
@@ -102,6 +103,11 @@ body::before,
   opacity: 0.22;
   animation: radar-spin 6s linear infinite;
 }
+@media (max-width: 768px) {
+  .hud-radar-bg {
+    left: 50%;
+  }
+}
 @keyframes radar-spin {
   0%   { transform: translate(-50%, -50%) rotate(0deg); }
   100% { transform: translate(-50%, -50%) rotate(360deg); }
@@ -109,29 +115,7 @@ body::before,
 a { text-decoration: none; color: inherit; }
 button { cursor: none; border: none; background: none; }
 input, textarea { font-family: var(--font-mono); }
-    transform: translate(-50%, -50%);
-    z-index: 2;
-    pointer-events: none;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(244,208,63,0.10) 0%, rgba(244,208,63,0.04) 40%, transparent 70%),
-      conic-gradient(from 0deg, rgba(244,208,63,0.18) 0deg, rgba(244,208,63,0.00) 60deg, transparent 360deg);
-    border-radius: 50%;
-    opacity: 0.22;
-    animation: radar-spin 6s linear infinite;
-  }
-
-  @keyframes radar-spin {
-    0%   { transform: translate(-50%, -50%) rotate(0deg); }
-    100% { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-  position: fixed; top: 0; left: 0;
-  width: 8px; height: 8px;
-  background: var(--primary-con);
-  border-radius: 50%;
-  pointer-events: none; z-index: 9999;
-  transform: translate(-50%,-50%);
-  transition: width .1s, height .1s;
-}
+/* Removed duplicate and broken radar CSS here */
 .cursor-follower {
   position: fixed; top: 0; left: 0;
   width: 28px; height: 28px;
