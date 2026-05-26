@@ -280,8 +280,12 @@ async function loadGitHubRepos() {
   }
 }
 
-// Auto-load on page open
-loadGitHubRepos();
+// Auto-load on page open — wait for DOM
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', loadGitHubRepos);
+} else {
+  loadGitHubRepos();
+}
 
 // Inject fadeIn keyframe dynamically
 const styleSheet = document.createElement('style');
@@ -446,63 +450,4 @@ function buildRepoCard(repo) {
   return card;
 }
 
-async function loadGitHubRepos() {
-  const grid = document.getElementById('githubGrid');
-  const profileBar = document.getElementById('ghProfileBar');
 
-  try {
-    // Fetch user + repos in parallel
-    const [userRes, reposRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${GH_USER}`, { headers: { 'Accept': 'application/vnd.github+json' } }),
-      fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=30&sort=updated`, { headers: { 'Accept': 'application/vnd.github+json' } })
-    ]);
-
-    if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API error');
-
-    const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
-
-    // Render profile bar
-    profileBar.innerHTML = `
-      <img class="gh-avatar" src="${user.avatar_url}" alt="${user.login}" />
-      <div class="gh-profile-info">
-        <h4>${user.name || user.login}</h4>
-        <p>${user.bio || 'Full Stack Developer · App & Web Developer'}</p>
-      </div>
-      <div class="gh-profile-stats">
-        <div class="gh-stat"><strong>${user.public_repos}</strong><span>Repos</span></div>
-        <div class="gh-stat"><strong>${user.followers}</strong><span>Followers</span></div>
-        <div class="gh-stat"><strong>${user.following}</strong><span>Following</span></div>
-      </div>
-    `;
-
-    // Sort: stars desc, then by updated
-    const sorted = repos.sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
-
-    grid.innerHTML = '';
-    sorted.forEach((repo, i) => {
-      const card = buildRepoCard(repo);
-      card.style.animationDelay = `${i * 60}ms`;
-      grid.appendChild(card);
-    });
-
-    // Re-run reveal observer on new cards
-    grid.querySelectorAll('.reveal').forEach(el => {
-      el.classList.add('visible');
-    });
-
-    githubLoaded = true;
-
-  } catch (err) {
-    profileBar.innerHTML = '';
-    grid.innerHTML = `
-      <div class="gh-error">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p>Could not load GitHub repositories.<br><small>Check your connection or try again later.</small></p>
-        <br>
-        <a href="https://github.com/${GH_USER}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="display:inline-flex">
-          Open GitHub Profile
-        </a>
-      </div>
-    `;
-  }
-}
