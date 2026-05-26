@@ -34,6 +34,51 @@ body {
   font-family: var(--font-body);
   overflow-x: hidden;
   cursor: none;
+  /* Animated tactical grid + scanline */
+  position: relative;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(152,144,122,0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(152,144,122,0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: grid-move 18s linear infinite;
+  opacity: 0.45;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(244,208,63,0.04) 2px,
+    rgba(244,208,63,0.04) 4px
+  );
+  animation: scanline-move 2.5s linear infinite;
+  mix-blend-mode: lighten;
+  opacity: 0.18;
+}
+
+@keyframes grid-move {
+  0%   { background-position: 0 0, 0 0; }
+  100% { background-position: 40px 40px, 40px 40px; }
+}
+
+@keyframes scanline-move {
+  0%   { background-position-y: 0; }
+  100% { background-position-y: 4px; }
 }
 a { text-decoration: none; color: inherit; }
 button { cursor: none; border: none; background: none; }
