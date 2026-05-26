@@ -34,11 +34,11 @@ body {
   font-family: var(--font-body);
   overflow-x: hidden;
   cursor: none;
-  /* Animated tactical grid + scanline */
   position: relative;
   min-height: 100vh;
-    /* Animated tactical grid + scanline + radar */
+}
 
+/* ===== ANIMATED TACTICAL BACKGROUND ===== */
 body::before {
   content: "";
   position: fixed;
@@ -46,58 +46,69 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(152,144,122,0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(152,144,122,0.07) 1px, transparent 1px);
-    background-image:
-      linear-gradient(to right, rgba(152,144,122,0.13) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(152,144,122,0.13) 1px, transparent 1px);
-    background-size: 40px 40px;
-    animation: grid-move 14s linear infinite;
-    opacity: 0.7;
+    linear-gradient(to right, rgba(152,144,122,0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(152,144,122,0.13) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: grid-move 14s linear infinite;
+  opacity: 0.7;
+}
+
+body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   background: repeating-linear-gradient(
     to bottom,
     transparent 0px,
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 2px,
-      rgba(244,208,63,0.09) 2px,
-      rgba(244,208,63,0.09) 4px
-    );
-    animation: scanline-move 1.8s linear infinite;
-    mix-blend-mode: lighten;
-    opacity: 0.32;
+    transparent 2px,
+    rgba(244,208,63,0.09) 2px,
+    rgba(244,208,63,0.09) 4px
+  );
+  animation: scanline-move 1.8s linear infinite;
+  mix-blend-mode: lighten;
+  opacity: 0.32;
+}
+
+@keyframes grid-move {
   0%   { background-position: 0 0, 0 0; }
   100% { background-position: 40px 40px, 40px 40px; }
 }
-
 @keyframes scanline-move {
   0%   { background-position-y: 0; }
   100% { background-position-y: 4px; }
 }
+
+body::after,
+body::before,
+.hud-radar-bg {
+  pointer-events: none !important;
+}
+
+.hud-radar-bg {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(244,208,63,0.10) 0%, rgba(244,208,63,0.04) 40%, transparent 70%),
+    conic-gradient(from 0deg, rgba(244,208,63,0.18) 0deg, rgba(244,208,63,0.00) 60deg, transparent 360deg);
+  border-radius: 50%;
+  opacity: 0.22;
+  animation: radar-spin 6s linear infinite;
+}
+@keyframes radar-spin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
 a { text-decoration: none; color: inherit; }
 button { cursor: none; border: none; background: none; }
 input, textarea { font-family: var(--font-mono); }
-
-  body::after,
-  body::before,
-  body .hud-radar-bg {
-    pointer-events: none !important;
-  }
-/* ===== CUSTOM CURSOR ===== */
-.cursor {
-  .hud-radar-bg {
-    content: "";
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    width: 900px;
-    height: 900px;
     transform: translate(-50%, -50%);
     z-index: 2;
     pointer-events: none;
