@@ -1,3 +1,28 @@
+/* ===== LOADING SCREEN ===== */
+const bootMessages = [
+  'LOADING CORE MODULES…',
+  'INITIALIZING RENDER ENGINE…',
+  'MOUNTING FILE SYSTEM…',
+  'ESTABLISHING SECURE LINK…',
+  'SYSTEM READY — WELCOME, OPERATOR',
+];
+let bootIdx = 0;
+const loadBar = document.getElementById('loadBar');
+const loadStatus = document.getElementById('loadStatus');
+const loadScreen = document.getElementById('loadingScreen');
+function bootStep() {
+  if (bootIdx >= bootMessages.length) {
+    loadScreen.classList.add('hidden');
+    setTimeout(() => { if (loadScreen) loadScreen.style.display = 'none'; }, 700);
+    return;
+  }
+  if (loadStatus) loadStatus.textContent = bootMessages[bootIdx];
+  if (loadBar)    loadBar.style.width = ((bootIdx + 1) / bootMessages.length * 100) + '%';
+  bootIdx++;
+  setTimeout(bootStep, bootIdx === bootMessages.length ? 500 : 350);
+}
+setTimeout(bootStep, 300);
+
 /* ===== CUSTOM CURSOR ===== */
 const cursor = document.getElementById('cursor');
 const follower = document.getElementById('cursorFollower');
@@ -298,47 +323,7 @@ const styleSheet = document.createElement('style');
 styleSheet.textContent = '@keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }';
 document.head.appendChild(styleSheet);
 
-/* ===== TESTIMONIALS SLIDER ===== */
-const inner = document.getElementById('testimonialsInner');
-const dotsContainer = document.getElementById('testiDots');
-const cards = document.querySelectorAll('.testi-card');
-const totalSlides = Math.ceil(cards.length / 3);
-let currentSlide = 0;
 
-// Create dots
-for (let i = 0; i < totalSlides; i++) {
-  const dot = document.createElement('div');
-  dot.className = 'testi-dot' + (i === 0 ? ' active' : '');
-  dot.addEventListener('click', () => goToSlide(i));
-  dotsContainer.appendChild(dot);
-}
-
-function goToSlide(index) {
-  currentSlide = index;
-  // On mobile (1 card visible), shift by 100% per card
-  const cardWidth = cards[0]?.offsetWidth || 0;
-  const gap = 20;
-  const isMobile = window.innerWidth <= 768;
-  if (isMobile) {
-    inner.style.transform = `translateX(calc(-${index * 100}% - ${index * gap}px))`;
-  } else {
-    // 3 cards per slide
-    inner.style.transform = `translateX(calc(-${index * 33.333}% - ${index * gap / 3}px))`;
-  }
-  document.querySelectorAll('.testi-dot').forEach((d, i) => d.classList.toggle('active', i === index));
-}
-
-// Auto-advance
-let testiInterval = setInterval(() => {
-  const nextSlide = (currentSlide + 1) % totalSlides;
-  goToSlide(nextSlide);
-}, 5000);
-
-// Pause on hover
-inner.closest('.testimonials-track').addEventListener('mouseenter', () => clearInterval(testiInterval));
-inner.closest('.testimonials-track').addEventListener('mouseleave', () => {
-  testiInterval = setInterval(() => goToSlide((currentSlide + 1) % totalSlides), 5000);
-});
 
 /* ===== CONTACT FORM ===== */
 const contactForm = document.getElementById('contactForm');
@@ -363,20 +348,18 @@ contactForm.addEventListener('submit', (e) => {
 
 /* ===== SMOOTH ACTIVE NAV ===== */
 const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav-links a');
+const navLinks = document.querySelectorAll('.nav-link[data-section]');
+const sbItems  = document.querySelectorAll('.sb-item[data-section]');
 
 const activeObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
-      navLinks.forEach(link => {
-        link.style.color = '';
-        if (link.getAttribute('href') === '#' + entry.target.id) {
-          link.style.color = 'white';
-        }
-      });
+      const id = entry.target.id;
+      navLinks.forEach(link => link.classList.toggle('active', link.dataset.section === id));
+      sbItems.forEach(item => item.classList.toggle('active', item.dataset.section === id));
     }
   });
-}, { threshold: 0.5 });
+}, { threshold: 0.4 });
 
 sections.forEach(s => activeObserver.observe(s));
 
