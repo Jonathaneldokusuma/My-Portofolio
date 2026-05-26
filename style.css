@@ -88,9 +88,10 @@ body::before,
 
 /* Center radar relative to main content (accounts for sidebar) */
 /* Center radar relative to main content (accounts for sidebar) */
+/* Center radar in viewport to align with hero yellow dot */
 .hud-radar-bg {
   position: fixed;
-  left: calc(50% - 256px); /* Sidebar is 256px, so offset by full width */
+  left: 50%;
   top: 50%;
   width: 900px;
   height: 900px;
@@ -104,11 +105,7 @@ body::before,
   opacity: 0.22;
   animation: radar-spin 6s linear infinite;
 }
-@media (max-width: 768px) {
-  .hud-radar-bg {
-    left: 50%;
-  }
-}
+/* Removed media query override for left, always center radar */
 @keyframes radar-spin {
   0%   { transform: translate(-50%, -50%) rotate(0deg); }
   100% { transform: translate(-50%, -50%) rotate(360deg); }
