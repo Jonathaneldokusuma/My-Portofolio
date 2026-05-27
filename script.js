@@ -138,18 +138,35 @@ const skillObserver = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.skill-category').forEach(cat => skillObserver.observe(cat));
 
-// Counters
-const counterObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.querySelectorAll('.stat-num').forEach(animateCounter);
-      counterObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.5 });
 
+// --- LIVE PROJECTS COUNTER ---
 const heroStats = document.querySelector('.hero-stats');
-if (heroStats) counterObserver.observe(heroStats);
+const statProjects = document.getElementById('statProjects');
+function startCounterObserver() {
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.stat-num').forEach(animateCounter);
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  if (heroStats) counterObserver.observe(heroStats);
+}
+
+if (statProjects) {
+  fetch('https://api.github.com/users/Jonathaneldokusuma/repos')
+    .then(res => res.json())
+    .then(repos => {
+      statProjects.dataset.count = repos.length;
+    })
+    .catch(() => {/* fallback to default */})
+    .finally(() => {
+      startCounterObserver();
+    });
+} else {
+  startCounterObserver();
+}
 
 /* ===== GITHUB LIVE REPOS — AUTO LOAD ON PAGE START ===== */
 const GH_USER = 'Jonathaneldokusuma';
