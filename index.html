@@ -329,10 +329,12 @@
 
 <script src="script.js"></script>
   <!-- THEME SONG (Local MP3, autoplay, loop) -->
-  <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" autoplay loop></audio>
-  <script>
-    // Hide audio element visually but keep it playing
-    document.getElementById('themeSong').style.display = 'none';
-  </script>
+  <!-- THEME SONG (Local MP3, autoplay, loop, controls visible) -->
+  <div style="position:fixed;bottom:16px;right:16px;z-index:9999;background:rgba(20,24,32,0.85);padding:8px 16px;border-radius:12px;box-shadow:0 2px 12px #0008;backdrop-filter:blur(4px);">
+    <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" autoplay loop controls style="width:220px;vertical-align:middle;">
+      Your browser does not support the audio element.
+    </audio>
+    <span style="color:#fff;font-size:13px;margin-left:8px;vertical-align:middle;">Theme Song</span>
+  </div>
 </body>
 </html>
