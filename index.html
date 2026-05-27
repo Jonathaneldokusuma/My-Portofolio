@@ -331,10 +331,101 @@
   <!-- THEME SONG (Local MP3, autoplay, loop) -->
   <!-- THEME SONG (Local MP3, autoplay, loop, controls visible) -->
   <div style="position:fixed;bottom:16px;right:16px;z-index:9999;background:rgba(20,24,32,0.85);padding:8px 16px;border-radius:12px;box-shadow:0 2px 12px #0008;backdrop-filter:blur(4px);">
-    <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" autoplay loop controls style="width:220px;vertical-align:middle;">
+    <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" loop controls style="width:220px;vertical-align:middle;">
       Your browser does not support the audio element.
     </audio>
     <span style="color:#fff;font-size:13px;margin-left:8px;vertical-align:middle;">Theme Song</span>
   </div>
+
+  <!-- ENDFIELD STYLE THEME SONG POPUP -->
+  <div id="themeSongPopup" class="endfield-popup" style="display:flex;">
+    <div class="ef-popup-inner">
+      <div class="ef-popup-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffeebb" stroke-width="2"><rect x="3" y="7" width="4" height="10" rx="2"/><rect x="17" y="7" width="4" height="10" rx="2"/><rect x="9" y="5" width="6" height="14" rx="3"/></svg>
+      </div>
+      <div class="ef-popup-content">
+        <div class="ef-popup-title">AUDIO PROTOCOL</div>
+        <div class="ef-popup-desc">Click to enable theme song<br><span style="color:#ffeebb;">Endfield Tactical Protocol</span></div>
+        <button id="enableThemeSongBtn" class="ef-popup-btn">ENABLE AUDIO</button>
+      </div>
+    </div>
+  </div>
+  <style>
+    .endfield-popup {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%) scale(1);
+      z-index: 10000;
+      background: rgba(31,31,32,0.98);
+      border: 2.5px solid #ffeebb;
+      border-radius: 18px;
+      box-shadow: 0 6px 32px #000b, 0 0 0 2px #ffeebb44;
+      padding: 32px 36px 28px 28px;
+      display: flex;
+      align-items: center;
+      min-width: 320px;
+      animation: ef-popup-in 0.7s cubic-bezier(.7,1.6,.4,1) 1;
+    }
+    .ef-popup-inner { display: flex; align-items: center; }
+    .ef-popup-icon { margin-right: 22px; }
+    .ef-popup-title {
+      font-family: 'Sora',sans-serif;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffeebb;
+      margin-bottom: 2px;
+    }
+    .ef-popup-desc {
+      font-size: 1rem;
+      color: #e5e2e3;
+      margin-bottom: 18px;
+      font-family: 'Hanken Grotesk',sans-serif;
+    }
+    .ef-popup-btn {
+      background: linear-gradient(90deg,#ffeebb 60%,#ffe174 100%);
+      color: #3b2f00;
+      font-family: 'Sora',sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 32px;
+      box-shadow: 0 2px 8px #0004;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: background 0.2s, color 0.2s;
+    }
+    .ef-popup-btn:hover {
+      background: #ffeebb;
+      color: #1f1f20;
+    }
+    @keyframes ef-popup-in {
+      0% { opacity:0; transform:translate(-50%,-50%) scale(0.7); }
+      100% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    }
+  </style>
+  <script>
+    // Endfield-style popup logic
+    const popup = document.getElementById('themeSongPopup');
+    const btn = document.getElementById('enableThemeSongBtn');
+    const audio = document.getElementById('themeSong');
+    if (popup && btn && audio) {
+      btn.addEventListener('click', function() {
+        audio.play();
+        popup.style.display = 'none';
+      });
+      // Optionally, hide popup if user interacts anywhere
+      window.addEventListener('keydown', function hidePopupOnKey() {
+        audio.play();
+        popup.style.display = 'none';
+      }, { once: true });
+    }
+    // Hide popup if already playing (for returning users)
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!audio.paused) popup.style.display = 'none';
+    });
+  </script>
 </body>
 </html>
