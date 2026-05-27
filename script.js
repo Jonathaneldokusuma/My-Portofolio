@@ -10,59 +10,70 @@ let bootIdx = 0;
 const loadBar = document.getElementById('loadBar');
 const loadStatus = document.getElementById('loadStatus');
 const loadScreen = document.getElementById('loadingScreen');
+
 function bootStep() {
+  if (!loadScreen || !loadStatus || !loadBar) return;
   if (bootIdx >= bootMessages.length) {
     loadScreen.classList.add('hidden');
     setTimeout(() => { if (loadScreen) loadScreen.style.display = 'none'; }, 700);
     return;
   }
-  if (loadStatus) loadStatus.textContent = bootMessages[bootIdx];
-  if (loadBar)    loadBar.style.width = ((bootIdx + 1) / bootMessages.length * 100) + '%';
+  loadStatus.textContent = bootMessages[bootIdx];
+  loadBar.style.width = ((bootIdx + 1) / bootMessages.length * 100) + '%';
   bootIdx++;
   setTimeout(bootStep, bootIdx === bootMessages.length ? 500 : 350);
 }
-setTimeout(bootStep, 300);
+if (loadScreen && loadStatus && loadBar) setTimeout(bootStep, 300);
 
 /* ===== CUSTOM CURSOR ===== */
 const cursor = document.getElementById('cursor');
 const follower = document.getElementById('cursorFollower');
 let mouseX = 0, mouseY = 0, followerX = 0, followerY = 0;
 
-document.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-  cursor.style.left = mouseX + 'px';
-  cursor.style.top = mouseY + 'px';
-});
 
-function animateFollower() {
-  followerX += (mouseX - followerX) * 0.15;
-  followerY += (mouseY - followerY) * 0.15;
-  follower.style.left = followerX + 'px';
-  follower.style.top = followerY + 'px';
-  requestAnimationFrame(animateFollower);
+if (cursor && follower) {
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateFollower() {
+    followerX += (mouseX - followerX) * 0.15;
+    followerY += (mouseY - followerY) * 0.15;
+    follower.style.left = followerX + 'px';
+    follower.style.top = followerY + 'px';
+    requestAnimationFrame(animateFollower);
+  }
+  animateFollower();
 }
-animateFollower();
 
 /* ===== NAVBAR ===== */
+
 const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 30);
-});
+if (navbar) {
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 30);
+  });
+}
 
 /* Mobile menu */
+
 const menuBtn = document.getElementById('menuBtn');
 const mobileMenu = document.getElementById('mobileMenu');
-menuBtn.addEventListener('click', () => {
-  menuBtn.classList.toggle('open');
-  mobileMenu.classList.toggle('open');
-});
-document.querySelectorAll('.mob-link').forEach(link => {
-  link.addEventListener('click', () => {
-    menuBtn.classList.remove('open');
-    mobileMenu.classList.remove('open');
+if (menuBtn && mobileMenu) {
+  menuBtn.addEventListener('click', () => {
+    menuBtn.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
   });
-});
+  document.querySelectorAll('.mob-link').forEach(link => {
+    link.addEventListener('click', () => {
+      menuBtn.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+}
 
 /* ===== TYPED TEXT ===== */
 const phrases = [
@@ -73,29 +84,31 @@ const phrases = [
   'App & Web Developer',
 ];
 let phraseIndex = 0, charIndex = 0, isDeleting = false;
-const typedEl = document.getElementById('typedText');
 
-function type() {
-  const current = phrases[phraseIndex];
-  if (isDeleting) {
-    typedEl.textContent = current.substring(0, charIndex - 1);
-    charIndex--;
-  } else {
-    typedEl.textContent = current.substring(0, charIndex + 1);
-    charIndex++;
+const typedEl = document.getElementById('typedText');
+if (typedEl) {
+  function type() {
+    const current = phrases[phraseIndex];
+    if (isDeleting) {
+      typedEl.textContent = current.substring(0, charIndex - 1);
+      charIndex--;
+    } else {
+      typedEl.textContent = current.substring(0, charIndex + 1);
+      charIndex++;
+    }
+    let speed = isDeleting ? 50 : 90;
+    if (!isDeleting && charIndex === current.length) {
+      speed = 2000;
+      isDeleting = true;
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      speed = 400;
+    }
+    setTimeout(type, speed);
   }
-  let speed = isDeleting ? 50 : 90;
-  if (!isDeleting && charIndex === current.length) {
-    speed = 2000;
-    isDeleting = true;
-  } else if (isDeleting && charIndex === 0) {
-    isDeleting = false;
-    phraseIndex = (phraseIndex + 1) % phrases.length;
-    speed = 400;
-  }
-  setTimeout(type, speed);
+  type();
 }
-type();
 
 /* ===== COUNTER ANIMATION ===== */
 function animateCounter(el) {
