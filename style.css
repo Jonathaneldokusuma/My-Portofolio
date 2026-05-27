@@ -96,7 +96,7 @@ body::before,
   width: 500px;
   height: 500px;
   transform: translate(-50%, -50%);
-  z-index: 2;
+  z-index: 0; /* Lower than all content */
   pointer-events: none;
   background:
     radial-gradient(circle at 50% 50%, rgba(244,208,63,0.10) 0%, rgba(244,208,63,0.04) 40%, transparent 70%),
