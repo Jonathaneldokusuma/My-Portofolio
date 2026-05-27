@@ -330,12 +330,129 @@
 <script src="script.js"></script>
   <!-- THEME SONG (Local MP3, autoplay, loop) -->
   <!-- THEME SONG (Local MP3, autoplay, loop, controls visible) -->
-  <div style="position:fixed;bottom:16px;right:16px;z-index:9999;background:rgba(20,24,32,0.85);padding:8px 16px;border-radius:12px;box-shadow:0 2px 12px #0008;backdrop-filter:blur(4px);">
-    <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" loop controls style="width:220px;vertical-align:middle;">
-      Your browser does not support the audio element.
-    </audio>
-    <span style="color:#fff;font-size:13px;margin-left:8px;vertical-align:middle;">Theme Song</span>
+  <!-- ENDFIELD CUSTOM AUDIO PLAYER -->
+  <div id="ef-audio-bar" class="ef-audio-bar">
+    <button id="ef-audio-play" class="ef-audio-btn" aria-label="Play/Pause">
+      <svg id="ef-audio-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffeebb" stroke-width="2"><polygon points="6,4 20,12 6,20 6,4"/></svg>
+      <svg id="ef-audio-pause-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffeebb" stroke-width="2" style="display:none"><rect x="6" y="4" width="4" height="16" rx="2"/><rect x="14" y="4" width="4" height="16" rx="2"/></svg>
+    </button>
+    <div class="ef-audio-progress-wrap">
+      <input type="range" id="ef-audio-progress" min="0" max="100" value="0" step="1" />
+      <span id="ef-audio-time" class="ef-audio-time">0:00 / 0:00</span>
+    </div>
+    <input type="range" id="ef-audio-volume" min="0" max="1" step="0.01" value="1" class="ef-audio-volume" aria-label="Volume" />
+    <span class="ef-audio-label">Theme Song</span>
   </div>
+  <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" loop style="display:none;"></audio>
+
+  <style>
+    .ef-audio-bar {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      background: rgba(31,31,32,0.98);
+      border: 2px solid #ffeebb;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px #0008;
+      display: flex;
+      align-items: center;
+      padding: 8px 18px 8px 12px;
+      gap: 14px;
+      min-width: 320px;
+      font-family: 'Sora',sans-serif;
+      animation: ef-popup-in 0.7s cubic-bezier(.7,1.6,.4,1) 1;
+    }
+    .ef-audio-btn {
+      background: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      margin-right: 2px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+    .ef-audio-progress-wrap {
+      flex: 1 1 120px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #ef-audio-progress {
+      width: 110px;
+      accent-color: #ffeebb;
+      background: #353436;
+      border-radius: 4px;
+      height: 4px;
+    }
+    .ef-audio-time {
+      color: #ffeebb;
+      font-size: 0.95em;
+      min-width: 80px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .ef-audio-volume {
+      width: 60px;
+      accent-color: #ffeebb;
+      margin-left: 6px;
+    }
+    .ef-audio-label {
+      color: #ffeebb;
+      font-size: 1em;
+      font-weight: 700;
+      margin-left: 10px;
+      letter-spacing: 0.04em;
+    }
+  </style>
+  <script>
+    // Custom Endfield audio player logic
+    const efAudio = document.getElementById('themeSong');
+    const efBar = document.getElementById('ef-audio-bar');
+    const efPlay = document.getElementById('ef-audio-play');
+    const efPlayIcon = document.getElementById('ef-audio-play-icon');
+    const efPauseIcon = document.getElementById('ef-audio-pause-icon');
+    const efProgress = document.getElementById('ef-audio-progress');
+    const efTime = document.getElementById('ef-audio-time');
+    const efVolume = document.getElementById('ef-audio-volume');
+    function formatTime(s) {
+      s = Math.floor(s);
+      return `${Math.floor(s/60)}:${('0'+(s%60)).slice(-2)}`;
+    }
+    function updateProgress() {
+      if (!efAudio.duration) return;
+      efProgress.value = (efAudio.currentTime / efAudio.duration) * 100;
+      efTime.textContent = `${formatTime(efAudio.currentTime)} / ${formatTime(efAudio.duration)}`;
+    }
+    efAudio.addEventListener('timeupdate', updateProgress);
+    efAudio.addEventListener('loadedmetadata', updateProgress);
+    efAudio.addEventListener('ended', () => { efPlayIcon.style.display = ''; efPauseIcon.style.display = 'none'; });
+    efPlay.addEventListener('click', () => {
+      if (efAudio.paused) {
+        efAudio.play();
+        efPlayIcon.style.display = 'none';
+        efPauseIcon.style.display = '';
+      } else {
+        efAudio.pause();
+        efPlayIcon.style.display = '';
+        efPauseIcon.style.display = 'none';
+      }
+    });
+    efProgress.addEventListener('input', () => {
+      if (efAudio.duration) efAudio.currentTime = (efProgress.value/100)*efAudio.duration;
+    });
+    efVolume.addEventListener('input', () => {
+      efAudio.volume = efVolume.value;
+    });
+    // Sync play/pause icon on play state
+    efAudio.addEventListener('play', () => { efPlayIcon.style.display = 'none'; efPauseIcon.style.display = ''; });
+    efAudio.addEventListener('pause', () => { efPlayIcon.style.display = ''; efPauseIcon.style.display = 'none'; });
+    // Set initial volume
+    efAudio.volume = efVolume.value;
+    // Hide native controls
+    efAudio.controls = false;
+  </script>
 
   <!-- ENDFIELD STYLE THEME SONG POPUP -->
   <div id="themeSongPopup" class="endfield-popup" style="display:flex;">
