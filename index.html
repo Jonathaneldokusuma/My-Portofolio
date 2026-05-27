@@ -328,19 +328,11 @@
 <div class="hud-radar-bg"></div>
 
 <script src="script.js"></script>
-  <!-- THEME SONG (YouTube, loop) -->
-  <div style="position:fixed;left:-9999px;top:-9999px;">
-    <iframe id="themeSong" width="0" height="0" src="https://www.youtube.com/embed/i4PuYS2Yy2A?autoplay=1&loop=1&playlist=i4PuYS2Yy2A&controls=0&showinfo=0&modestbranding=1&rel=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-  </div>
+  <!-- THEME SONG (Local MP3, autoplay, loop) -->
+  <audio id="themeSong" src="Login Screen Menu Theme Mix Ver. - Protocol Flow _ Arknights_ Endfield 1.0.mp3" autoplay loop></audio>
   <script>
-    // Optional: Unmute on user interaction (YouTube auto-plays muted)
-    document.addEventListener('click', function unmuteThemeSong() {
-      var iframe = document.getElementById('themeSong');
-      if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
-      }
-      document.removeEventListener('click', unmuteThemeSong);
-    });
+    // Hide audio element visually but keep it playing
+    document.getElementById('themeSong').style.display = 'none';
   </script>
 </body>
 </html>
