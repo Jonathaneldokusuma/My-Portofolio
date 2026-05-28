@@ -78,6 +78,8 @@ body::after {
 @keyframes scanline-move {
   0%   { background-position-y: 0; }
   100% { background-position-y: 4px; }
+}
+
 a { text-decoration: none; color: inherit; }
 button { cursor: none; border: none; background: none; }
 input, textarea { font-family: var(--font-mono); }
