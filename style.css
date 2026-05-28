@@ -78,38 +78,6 @@ body::after {
 @keyframes scanline-move {
   0%   { background-position-y: 0; }
   100% { background-position-y: 4px; }
-}
-
-body::after,
-body::before,
-.hud-radar-bg {
-  pointer-events: none !important;
-}
-
-/* Center radar relative to main content (accounts for sidebar) */
-/* Center radar relative to main content (accounts for sidebar) */
-/* Center radar in viewport to align with hero yellow dot */
-.hud-radar-bg {
-  position: fixed;
-  left: calc(50% + 132px); /* Nudge a bit more right */
-  top: calc(50% + 56px);   /* Nudge a bit more down */
-  width: 500px;
-  height: 500px;
-  transform: translate(-50%, -50%);
-  z-index: 0; /* Lower than all content */
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(244,208,63,0.10) 0%, rgba(244,208,63,0.04) 40%, transparent 70%),
-    conic-gradient(from 0deg, rgba(244,208,63,0.18) 0deg, rgba(244,208,63,0.00) 60deg, transparent 360deg);
-  border-radius: 50%;
-  opacity: 0.22;
-  animation: radar-spin 6s linear infinite;
-}
-/* Removed media query override for left, always center radar */
-@keyframes radar-spin {
-  0%   { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
-}
 a { text-decoration: none; color: inherit; }
 button { cursor: none; border: none; background: none; }
 input, textarea { font-family: var(--font-mono); }
