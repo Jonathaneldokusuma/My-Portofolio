@@ -292,24 +292,7 @@
   </style>
   <script>
     // Endfield-style popup logic
-    const popup = document.getElementById('themeSongPopup');
-    const btn = document.getElementById('enableThemeSongBtn');
-    const audio = document.getElementById('themeSong');
-    if (popup && btn && audio) {
-      btn.addEventListener('click', function() {
-        audio.play();
-        popup.style.display = 'none';
-      });
-      // Optionally, hide popup if user interacts anywhere
-      window.addEventListener('keydown', function hidePopupOnKey() {
-        audio.play();
-        popup.style.display = 'none';
-      }, { once: true });
-    }
-    // Hide popup if already playing (for returning users)
-    window.addEventListener('DOMContentLoaded', function() {
-      if (!audio.paused) popup.style.display = 'none';
-    });
+    // Theme song popup logic removed (referenced elements do not exist)
   </script>
 </body>
 <!DOCTYPE html>
