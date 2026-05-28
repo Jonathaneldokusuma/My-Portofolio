@@ -201,19 +201,19 @@
         </div>
         <div class="ci-status"><div class="ci-status-dot"></div><span>SYSTEM STATUS: ENCRYPTED &amp; SECURE</span></div>
       </div>
-      <form class="terminal-form reveal" id="contactForm">
+      <form class="terminal-form reveal" id="contactForm" autocomplete="on">
         <div class="tf-header"><span class="tf-title">COMPOSE_TRANSMISSION</span><span class="tf-enc">ENC: AES256</span></div>
           <div class="tf-field">
             <label class="tf-label" for="nameInput">&gt;_ SENDER_ID</label>
-            <input type="text" id="nameInput" name="name" placeholder="Enter your name" required class="tf-input" autocomplete="name" />
+            <input type="text" id="nameInput" name="name" placeholder="Enter your name" required class="tf-input" autocomplete="name" aria-label="Sender ID" />
           </div>
           <div class="tf-field">
             <label class="tf-label" for="emailInput">&gt;_ CONTACT_FREQ</label>
-            <input type="email" id="emailInput" name="email" placeholder="Enter your email" required class="tf-input" autocomplete="email" />
+            <input type="email" id="emailInput" name="email" placeholder="Enter your email" required class="tf-input" autocomplete="email" aria-label="Contact email" />
           </div>
           <div class="tf-field">
             <label class="tf-label" for="messageInput">&gt;_ MISSION_BRIEF</label>
-            <textarea id="messageInput" name="message" rows="4" placeholder="Describe the mission objective…" required class="tf-input tf-textarea" autocomplete="on"></textarea>
+            <textarea id="messageInput" name="message" rows="4" placeholder="Describe the mission objective…" required class="tf-input tf-textarea" autocomplete="on" aria-label="Mission brief"></textarea>
           </div>
         <button type="submit" class="btn-primary chamfer-tr tf-submit">EXECUTE_TRANSMISSION</button>
         <div class="tf-success" id="formSuccess">// TRANSMISSION_SENT — ACKNOWLEDGED</div>
