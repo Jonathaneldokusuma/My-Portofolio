@@ -178,13 +178,13 @@ $("copyEmail").addEventListener("click", async () => {
   }
 });
 const audio = $("backgroundAudio");
-audio.volume = 0.18;
+audio.volume = 0.32;
+// A new visit starts with sound enabled; muting lasts for the current visit.
 let musicEnabled = true;
-try {
-  musicEnabled = localStorage.getItem("jek-music") !== "off";
-} catch {}
+let promptDismissed = false;
+let playPending = false;
 function syncMusicControl() {
-  const playing = !audio.paused;
+  const playing = !audio.paused && !audio.ended;
   $("audioToggle").setAttribute("aria-pressed", String(playing));
   $("audioToggle").setAttribute(
     "aria-label",
@@ -193,47 +193,61 @@ function syncMusicControl() {
   $("audioToggle").title = playing
     ? "Music on - click to mute"
     : "Music off - click to play";
+  $("soundLabel").textContent = playing ? "SOUND ON" : "SOUND OFF";
+  if (playing) $("soundPrompt").hidden = true;
 }
 async function startMusic() {
-  if (!musicEnabled || document.hidden) return;
+  if (!musicEnabled || document.hidden || playPending) return;
+  playPending = true;
   try {
     await audio.play();
-  } catch {
+    if (!musicEnabled) audio.pause();
+  } catch (error) {
+    if (error.name === "NotAllowedError" && !promptDismissed && musicEnabled) {
+      $("soundPrompt").hidden = false;
+    } else if (error.name !== "AbortError") {
+      $("audioToggle").title = "Click to retry the soundtrack";
+    }
+  } finally {
+    playPending = false;
     syncMusicControl();
   }
 }
 function retryMusicOnInteraction(event) {
-  if (event.target.closest?.("#audioToggle")) return;
+  if (event.target.closest?.("#audioToggle, #soundPrompt")) return;
   if (musicEnabled && audio.paused) startMusic();
 }
-audio.addEventListener("play", syncMusicControl);
+audio.addEventListener("playing", syncMusicControl);
 audio.addEventListener("pause", syncMusicControl);
 audio.addEventListener("error", () => {
   syncMusicControl();
+  $("soundLabel").textContent = "RETRY AUDIO";
   $("audioToggle").title = "Music could not load - click to retry";
 });
-document.addEventListener("pointerdown", retryMusicOnInteraction, {
-  capture: true,
-});
-document.addEventListener("keydown", retryMusicOnInteraction, {
-  capture: true,
-});
+// Click/touch release is a playback gesture on browsers that reject pointerdown.
+for (const name of ["pointerdown", "pointerup", "click", "keydown"]) {
+  document.addEventListener(name, retryMusicOnInteraction, { capture: true });
+}
 $("audioToggle").addEventListener("click", () => {
   musicEnabled = audio.paused;
-  try {
-    localStorage.setItem("jek-music", musicEnabled ? "on" : "off");
-  } catch {}
   if (musicEnabled) startMusic();
-  else audio.pause();
+  else {
+    audio.pause();
+    $("soundPrompt").hidden = true;
+  }
+});
+$("enableSound").addEventListener("click", () => {
+  musicEnabled = true;
+  startMusic();
+});
+$("dismissSound").addEventListener("click", () => {
+  promptDismissed = true;
+  $("soundPrompt").hidden = true;
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) audio.pause();
   else startMusic();
 });
-// Autoplay is best-effort: retry on real interaction when browsers block sound.
-if (!musicEnabled) {
-  audio.autoplay = false;
-  audio.pause();
-} else startMusic();
+startMusic();
 syncMusicControl();
 $("year").textContent = String(new Date().getFullYear());

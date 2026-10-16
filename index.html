@@ -18,6 +18,7 @@
     />
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
+    <script src="hologram.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -46,7 +47,9 @@
           aria-label="Enable background music"
           aria-pressed="false"
         >
-          <i></i><i></i><i></i><i></i><i></i></button
+          <span class="sound-bars" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i><i></i></span
+          ><span id="soundLabel" aria-hidden="true">SOUND OFF</span></button
         ><button
           id="menuToggle"
           aria-label="Open navigation"
@@ -84,6 +87,11 @@
           </div>
           <div class="ground"></div>
           <span class="world-word">CREATE.</span>
+        </div>
+        <div class="hologram hero-hologram" aria-hidden="true">
+          <canvas class="hologram-canvas"></canvas
+          ><span class="hologram-top mono">JEK / IDENTITY PROJECTION</span
+          ><span class="hologram-bottom mono">DESIGN + CODE + CURIOSITY</span>
         </div>
         <div class="hero-coordinate mono">
           FIELD NOTES / 001<br />SEMARANG, INDONESIA<br /><i class="dot"></i>
@@ -341,6 +349,21 @@
             hands-on project work.
           </p>
         </div>
+        <div class="holo-lab">
+          <div class="holo-lab-copy">
+            <p class="eyebrow">A LITTLE CREATIVE EXPERIMENT</p>
+            <h3>AN IDENTITY.<br />A THOUSAND POINTS.</h3>
+            <p>
+              Design meets code in a living point-cloud version of my JEK mark.
+            </p>
+            <span class="mono">MOVE YOUR POINTER TO EXPLORE ↗</span>
+          </div>
+          <div class="hologram lab-hologram" aria-hidden="true">
+            <canvas class="hologram-canvas"></canvas
+            ><span class="hologram-top mono">JEK / POINT CLOUD</span
+            ><span class="hologram-bottom mono">CONTINUOUSLY EVOLVING.</span>
+          </div>
+        </div>
         <div class="skill-grid">
           <article>
             <span class="skill-num">01 / WEB</span>
@@ -443,6 +466,14 @@
         </footer>
       </section>
     </main>
+    <div id="soundPrompt" class="sound-prompt" hidden>
+      <span class="mono">THE EXPERIENCE HAS A SOUNDTRACK.</span
+      ><button id="enableSound">
+        PLAY SOUNDTRACK <b aria-hidden="true">▷</b></button
+      ><button id="dismissSound" aria-label="Dismiss soundtrack prompt">
+        ×
+      </button>
+    </div>
     <audio
       id="backgroundAudio"
       loop
