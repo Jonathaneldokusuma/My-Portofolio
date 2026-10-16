@@ -1,133 +1,547 @@
-/* Original JEK particle sculpture. Canvas 2D projection; no WebGL dependency. */
+/* Original interactive point-cloud models, projected with Canvas 2D. */
 (() => {
   "use strict";
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const sample = document.createElement("canvas");
-  sample.width = 480;
-  sample.height = 480;
-  const ink = sample.getContext("2d", { willReadFrequently: true });
-  if (!ink) return;
-  ink.strokeStyle = "#fff";
-  ink.lineCap = "square";
-  // Architectural frame around the same J/E/K strokes as the personal logo.
-  ink.lineWidth = 3;
-  ink.beginPath();
-  ink.moveTo(240, 30);
-  ink.lineTo(440, 395);
-  ink.lineTo(40, 395);
-  ink.closePath();
-  ink.moveTo(240, 65);
-  ink.lineTo(418, 395);
-  ink.moveTo(240, 65);
-  ink.lineTo(62, 395);
-  ink.stroke();
-  ink.lineWidth = 10;
-  ink.beginPath();
-  ink.moveTo(111, 178);
-  ink.lineTo(180, 178);
-  ink.lineTo(180, 280);
-  ink.bezierCurveTo(180, 322, 115, 322, 115, 280);
-  ink.moveTo(254, 178);
-  ink.lineTo(211, 178);
-  ink.lineTo(211, 311);
-  ink.lineTo(254, 311);
-  ink.moveTo(211, 244);
-  ink.lineTo(250, 244);
-  ink.moveTo(284, 178);
-  ink.lineTo(284, 311);
-  ink.moveTo(346, 178);
-  ink.lineTo(287, 245);
-  ink.lineTo(350, 311);
-  ink.stroke();
-  ink.lineWidth = 2;
-  for (let i = 0; i < 7; i++) {
-    ink.beginPath();
-    ink.moveTo(85 + i * 11, 337 + i * 6);
-    ink.lineTo(395 - i * 11, 337 + i * 6);
-    ink.stroke();
-  }
-  const pixels = ink.getImageData(0, 0, 480, 480).data;
-  const points = [];
-  let seed = 9437;
-  const random = () => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const N = 2200,
+    TAU = Math.PI * 2;
+  let seed = 1937;
+  const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  for (let y = 0; y < 480; y += 4) {
-    for (let x = 0; x < 480; x += 4) {
-      if (pixels[(y * 480 + x) * 4 + 3] < 80) continue;
-      points.push({
-        x: (x - 240) / 240,
-        y: (y - 240) / 240,
-        z: (random() - 0.5) * 0.17,
-        seed: random() * Math.PI * 2,
-      });
+  function line(out, a, b, steps = 30) {
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      out.push(a.map((v, k) => v + (b[k] - v) * t));
     }
   }
-  const dust = Array.from({ length: 55 }, () => ({
-    x: random() * 2 - 1,
-    y: random() * 2 - 1,
-    z: random(),
-    seed: random() * 6.28,
-  }));
-  const scenes = [...document.querySelectorAll(".hologram-canvas")].map(
-    (canvas) => {
-      const ctx = canvas.getContext("2d");
-      const scene = {
-        canvas,
-        ctx,
-        w: 0,
-        h: 0,
-        visible: false,
-        tx: 0,
-        ty: 0,
-        x: 0,
-        y: 0,
-      };
-      const resize = () => {
-        const bounds = canvas.getBoundingClientRect();
-        scene.w = bounds.width;
-        scene.h = bounds.height;
-        const dpr = Math.min(devicePixelRatio || 1, 1.5);
-        canvas.width = Math.round(bounds.width * dpr);
-        canvas.height = Math.round(bounds.height * dpr);
-        ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (reducedMotion.matches) draw(scene, 0);
-      };
-      new ResizeObserver(resize).observe(canvas);
-      const visibility = new IntersectionObserver(
-        (entries) => {
-          scene.visible = entries[0].isIntersecting;
-        },
-        { rootMargin: "80px" },
+  function path(out, coords, depth = 0) {
+    for (let i = 1; i < coords.length; i++)
+      line(out, [...coords[i - 1], depth], [...coords[i], depth]);
+  }
+  function box(out, c, w, h, d) {
+    const v = [];
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        for (const z of [-1, 1])
+          v.push([c[0] + (x * w) / 2, c[1] + (y * h) / 2, c[2] + (z * d) / 2]);
+    for (let a = 0; a < 8; a++)
+      for (let b = a + 1; b < 8; b++)
+        if ([0, 1, 2].filter((k) => v[a][k] !== v[b][k]).length === 1)
+          line(out, v[a], v[b]);
+  }
+  function ring(out, r, y = 0, tilt = 0, offset = 0) {
+    for (let i = 0; i < 240; i++) {
+      const t = (i / 240) * TAU;
+      out.push([
+        Math.cos(t) * r,
+        Math.sin(t) * r * Math.sin(tilt) + y,
+        Math.sin(t) * r * Math.cos(tilt) + offset,
+      ]);
+    }
+  }
+  function normalize(points) {
+    const result = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const p = points[Math.floor((i * points.length) / N)];
+      for (let k = 0; k < 3; k++)
+        result[i * 3 + k] = p[k] + (rand() - 0.5) * 0.009;
+    }
+    return result;
+  }
+  const raw = {
+    identity: [],
+    web: [],
+    mobile: [],
+    systems: [],
+    design: [],
+    experiments: [],
+  };
+  for (const z of [-0.07, 0.07]) {
+    path(
+      raw.identity,
+      [
+        [0, -0.95],
+        [0.87, 0.7],
+        [-0.87, 0.7],
+        [0, -0.95],
+      ],
+      z,
+    );
+    path(
+      raw.identity,
+      [
+        [-0.57, -0.34],
+        [-0.27, -0.34],
+        [-0.27, 0.2],
+        [-0.33, 0.3],
+        [-0.47, 0.3],
+        [-0.56, 0.22],
+        [-0.56, 0.13],
+      ],
+      z,
+    );
+    path(
+      raw.identity,
+      [
+        [0.07, -0.34],
+        [-0.1, -0.34],
+        [-0.1, 0.3],
+        [0.07, 0.3],
+      ],
+      z,
+    );
+    path(
+      raw.identity,
+      [
+        [-0.1, -0.02],
+        [0.05, -0.02],
+      ],
+      z,
+    );
+    path(
+      raw.identity,
+      [
+        [0.23, -0.34],
+        [0.23, 0.3],
+      ],
+      z,
+    );
+    path(
+      raw.identity,
+      [
+        [0.52, -0.34],
+        [0.24, -0.02],
+        [0.54, 0.3],
+      ],
+      z,
+    );
+    for (let i = 0; i < 5; i++)
+      path(
+        raw.identity,
+        [
+          [-0.55 + i * 0.03, 0.42 + i * 0.045],
+          [0.55 - i * 0.03, 0.42 + i * 0.045],
+        ],
+        z,
       );
-      visibility.observe(canvas);
-      const host = canvas.closest(".hologram");
-      host.addEventListener("pointermove", (event) => {
-        const r = host.getBoundingClientRect();
-        scene.tx = (event.clientX - r.left) / r.width - 0.5;
-        scene.ty = (event.clientY - r.top) / r.height - 0.5;
-      });
-      host.addEventListener("pointerleave", () => {
-        scene.tx = scene.ty = 0;
-      });
-      return scene;
-    },
+  }
+  box(raw.web, [0, 0, 0], 1.6, 1.05, 0.26);
+  path(
+    raw.web,
+    [
+      [-0.8, -0.34],
+      [0.8, -0.34],
+    ],
+    -0.13,
   );
-  function draw(scene, time) {
-    const { ctx, w, h } = scene;
-    if (!ctx || !w || !h) return;
-    const t = reducedMotion.matches ? 0 : time * 0.001;
-    scene.x += (scene.tx - scene.x) * 0.045;
-    scene.y += (scene.ty - scene.y) * 0.045;
+  for (let i = 0; i < 3; i++)
+    box(raw.web, [-0.48 + i * 0.48, 0.05, -0.17], 0.33, 0.48, 0.06);
+  for (let i = 0; i < 3; i++)
+    path(
+      raw.web,
+      [
+        [-0.7 + i * 0.13, -0.43],
+        [-0.66 + i * 0.13, -0.43],
+      ],
+      -0.15,
+    );
+  box(raw.mobile, [0, 0, 0], 0.77, 1.65, 0.22);
+  box(raw.mobile, [0, -0.02, -0.13], 0.62, 1.3, 0.03);
+  path(
+    raw.mobile,
+    [
+      [-0.13, -0.68],
+      [0.13, -0.68],
+    ],
+    -0.16,
+  );
+  ring(raw.mobile, 0.055, 0.71, Math.PI / 2, -0.14);
+  for (let i = 0; i < 2; i++)
+    for (let j = 0; j < 3; j++)
+      box(
+        raw.mobile,
+        [-0.16 + i * 0.32, -0.35 + j * 0.34, -0.18],
+        0.21,
+        0.22,
+        0.035,
+      );
+  for (let i = 0; i < 9; i++)
+    ring(
+      raw.systems,
+      0.78 * Math.sin(((i + 1) / 10) * Math.PI),
+      -0.78 * Math.cos(((i + 1) / 10) * Math.PI),
+    );
+  const nodes = [
+    [0, -0.85, 0],
+    [0.8, 0.4, 0.3],
+    [-0.8, 0.4, 0.3],
+    [0, 0.4, -0.8],
+  ];
+  for (const n of nodes) {
+    box(raw.systems, n, 0.19, 0.19, 0.19);
+    line(raw.systems, [0, 0, 0], n, 50);
+  }
+  box(raw.systems, [0, 0, 0], 0.35, 0.35, 0.35);
+  const diamond = [
+    [0, -0.95, 0],
+    [0.8, 0, 0],
+    [0, 0, 0.65],
+    [-0.8, 0, 0],
+    [0, 0, -0.65],
+    [0, 0.95, 0],
+  ];
+  for (const a of [0, 5])
+    for (const b of [1, 2, 3, 4]) line(raw.design, diamond[a], diamond[b], 45);
+  for (const [a, b] of [
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 1],
+  ])
+    line(raw.design, diamond[a], diamond[b], 40);
+  box(raw.design, [0, 0, 0], 0.44, 0.44, 0.44);
+  for (let i = 0; i < 4; i++) ring(raw.experiments, 0.85, 0, 0.45 + i * 0.8);
+  for (let i = 0; i < 6; i++)
+    ring(
+      raw.experiments,
+      0.3 * Math.sin(((i + 1) / 7) * Math.PI),
+      -0.3 * Math.cos(((i + 1) / 7) * Math.PI),
+    );
+  const models = Object.fromEntries(
+    Object.entries(raw).map(([key, p]) => [key, normalize(p)]),
+  );
+  const noise = Array.from({ length: N }, () => ({
+    x: rand() * 2 - 1,
+    y: rand() * 2 - 1,
+    z: rand() * 2 - 1,
+    phase: rand() * TAU,
+  }));
+  let ambient = !reduce.matches;
+  const scenes = [];
+  function notify(scene) {
+    scene.host.querySelector(".holo-state").textContent =
+      scene.mode.toUpperCase() +
+      " / " +
+      Math.round(scene.zoom * 100) +
+      "%" +
+      (scene.dragging ? " / DRAGGING" : "");
+    scene.canvas.dataset.rotation = scene.yaw.toFixed(2);
+    scene.canvas.dataset.zoom = scene.zoom.toFixed(2);
+    scene.canvas.dataset.model = scene.mode;
+    scene.dirty = true;
+  }
+  function reset(scene) {
+    scene.yaw = scene.pitch = 0;
+    scene.velocity = 0;
+    scene.zoom = 1;
+    scene.burst = 0;
+    notify(scene);
+  }
+  function autoControl(scene) {
+    const b = scene.host.querySelector("[data-holo-action=auto]");
+    b.textContent = scene.auto ? "ROTATE ON" : "ROTATE OFF";
+    b.setAttribute("aria-pressed", String(scene.auto));
+    b.setAttribute(
+      "aria-label",
+      scene.auto ? "Pause hologram rotation" : "Resume hologram rotation",
+    );
+  }
+  document.querySelectorAll(".hologram-canvas").forEach((canvas) => {
+    const host = canvas.closest(".hologram"),
+      ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const scene = {
+      canvas,
+      host,
+      ctx,
+      w: 0,
+      h: 0,
+      visible: false,
+      positions: new Float32Array(models.identity),
+      target: models.identity,
+      mode: "identity",
+      yaw: 0,
+      pitch: 0,
+      velocity: 0,
+      zoom: 1,
+      auto: true,
+      burst: 0,
+      dragging: false,
+      morphing: false,
+      dirty: true,
+      lastX: 0,
+      lastY: 0,
+      moved: 0,
+    };
+    scenes.push(scene);
+    new ResizeObserver(() => {
+      const r = canvas.getBoundingClientRect(),
+        dpr = Math.min(devicePixelRatio || 1, 1.5);
+      scene.w = r.width;
+      scene.h = r.height;
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scene.dirty = true;
+    }).observe(canvas);
+    new IntersectionObserver(
+      (entries) => {
+        scene.visible = entries[0].isIntersecting;
+        scene.dirty = true;
+      },
+      { rootMargin: "50px" },
+    ).observe(canvas);
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      scene.dragging = true;
+      scene.lastX = e.clientX;
+      scene.lastY = e.clientY;
+      scene.moved = 0;
+      scene.velocity = 0;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.focus({ preventScroll: true });
+      host.classList.add("is-dragging");
+      notify(scene);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!scene.dragging) return;
+      const dx = e.clientX - scene.lastX,
+        dy = e.clientY - scene.lastY;
+      scene.yaw += dx * 0.009;
+      scene.pitch = Math.max(-1.3, Math.min(1.3, scene.pitch + dy * 0.008));
+      scene.velocity = dx * 0.002;
+      scene.moved += Math.abs(dx) + Math.abs(dy);
+      scene.lastX = e.clientX;
+      scene.lastY = e.clientY;
+      notify(scene);
+    });
+    const end = () => {
+      scene.dragging = false;
+      host.classList.remove("is-dragging");
+      notify(scene);
+    };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("lostpointercapture", end);
+    canvas.addEventListener("dblclick", () => reset(scene));
+    function zoom(amount) {
+      scene.zoom = Math.max(0.65, Math.min(1.65, scene.zoom + amount));
+      notify(scene);
+    }
+    canvas.addEventListener(
+      "wheel",
+      (e) => {
+        if (document.activeElement !== canvas) return;
+        e.preventDefault();
+        zoom(e.deltaY < 0 ? 0.08 : -0.08);
+      },
+      { passive: false },
+    );
+    canvas.addEventListener("keydown", (e) => {
+      let handled = true;
+      switch (e.key) {
+        case "ArrowLeft":
+          scene.yaw -= 0.15;
+          break;
+        case "ArrowRight":
+          scene.yaw += 0.15;
+          break;
+        case "ArrowUp":
+          scene.pitch -= 0.12;
+          break;
+        case "ArrowDown":
+          scene.pitch += 0.12;
+          break;
+        case "+":
+        case "=":
+          zoom(0.1);
+          break;
+        case "-":
+          zoom(-0.1);
+          break;
+        case "r":
+        case "R":
+          reset(scene);
+          break;
+        case " ":
+          scene.auto = !scene.auto;
+          autoControl(scene);
+          break;
+        case "Enter":
+          scene.burst = 1;
+          break;
+        default:
+          handled = false;
+      }
+      if (handled) {
+        e.preventDefault();
+        notify(scene);
+      }
+    });
+    host.querySelectorAll("[data-holo-action]").forEach((button) =>
+      button.addEventListener("click", () => {
+        switch (button.dataset.holoAction) {
+          case "zoom-in":
+            zoom(0.15);
+            break;
+          case "zoom-out":
+            zoom(-0.15);
+            break;
+          case "reset":
+            reset(scene);
+            break;
+          case "pulse":
+            scene.burst = 1;
+            break;
+          case "auto":
+            scene.auto = !scene.auto;
+            autoControl(scene);
+            break;
+        }
+        notify(scene);
+      }),
+    );
+    notify(scene);
+  });
+  const topicData = [
+    {
+      key: "identity",
+      title: "THE DEVELOPER",
+      description:
+        "Jonathan Eldo Kusuma. Third-year Informatics student, web and mobile developer, and curious interface designer. My JEK mark is the starting point for this little universe.",
+      tags: ["Informatics", "Semarang", "Open to internships"],
+      href: "#about",
+    },
+    {
+      key: "web",
+      title: "WEB SYSTEMS",
+      description:
+        "I connect thoughtful interfaces with useful application logic. Tungku Studio brings React, a Laravel API, and Firebase together for music studio bookings and management.",
+      tags: ["React", "TypeScript", "Vite", "Tailwind CSS"],
+      href: "#projects",
+    },
+    {
+      key: "mobile",
+      title: "MOBILE EXPERIENCES",
+      description:
+        "Building applications across screens with Flutter and Dart. TOMAS connects customers and service providers, while NSD explores donation and assistance workflows.",
+      tags: ["Flutter", "Dart", "Android", "API Integration"],
+      href: "#projects",
+    },
+    {
+      key: "systems",
+      title: "CONNECTED SYSTEMS",
+      description:
+        "The logic behind the interface: APIs, authentication, role-based workflows, and realtime updates. My projects explore Laravel, Express, Firebase, and Socket.IO.",
+      tags: ["Laravel", "Node.js", "REST APIs", "Firebase"],
+      href: "#projects",
+    },
+    {
+      key: "design",
+      title: "DESIGN & INTERACTION",
+      description:
+        "Structure, hierarchy, and feedback turn a screen into an experience. I use Figma to explore interfaces and bring those ideas into responsive, interactive web layouts.",
+      tags: ["Figma", "UI Design", "Prototyping", "Responsive Layouts"],
+      href: "#skills",
+    },
+    {
+      key: "experiments",
+      title: "STAYING CURIOUS",
+      description:
+        "Experiments are where I learn. Browser extensions, transcription tools, probability simulators, and particle scenes let me try new ideas and understand how things work.",
+      tags: ["Anti-Judol", "SummarizeVid", "Pity Simulator", "Creative Coding"],
+      href: "#projects",
+    },
+  ];
+  let selected = 0;
+  const $ = (id) => document.getElementById(id);
+  function choose(index, focus = false) {
+    selected = (index + topicData.length) % topicData.length;
+    const data = topicData[selected];
+    $("worldTopics").hidden = true;
+    document.querySelector(".world-heading").hidden = true;
+    $("worldDetail").hidden = false;
+    $("worldIndex").textContent =
+      String(selected + 1).padStart(2, "0") + " / 06";
+    $("worldTitle").textContent = data.title;
+    $("worldDescription").textContent = data.description;
+    $("worldLink").href = data.href;
+    $("worldTags").replaceChildren(
+      ...data.tags.map((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        return li;
+      }),
+    );
+    document
+      .querySelectorAll("[data-world]")
+      .forEach((b) =>
+        b.setAttribute("aria-expanded", String(b.dataset.world === data.key)),
+      );
+    const scene = scenes.find((s) => s.host.classList.contains("lab-hologram"));
+    if (scene) {
+      scene.mode = data.key;
+      scene.target = models[data.key];
+      scene.morphing = true;
+      scene.burst = reduce.matches ? 0 : 0.25;
+      scene.host.querySelector("[data-holo-label]").textContent =
+        "JEK / " + data.title;
+      notify(scene);
+    }
+    if (ambient)
+      $("worldDetail").animate(
+        [
+          { opacity: 0, transform: "translateX(-15px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 400, easing: "cubic-bezier(.2,.8,.2,1)" },
+      );
+    if (focus) {
+      $("worldTitle").tabIndex = -1;
+      $("worldTitle").focus({ preventScroll: true });
+    }
+  }
+  document
+    .querySelectorAll("[data-world]")
+    .forEach((b, i) => b.addEventListener("click", () => choose(i, true)));
+  $("worldPrev").addEventListener("click", () => choose(selected - 1));
+  $("worldNext").addEventListener("click", () => choose(selected + 1));
+  $("worldBack").addEventListener("click", () => {
+    $("worldTopics").hidden = false;
+    document
+      .querySelectorAll("[data-world]")
+      .forEach((button) => button.setAttribute("aria-expanded", "false"));
+    document.querySelector(".world-heading").hidden = false;
+    $("worldDetail").hidden = true;
+    document
+      .querySelectorAll("[data-world]")
+      [selected].focus({ preventScroll: true });
+  });
+  function draw(s, t, dt) {
+    const { ctx, w, h } = s;
+    if (!w || !h) return;
+    const moving = ambient && !reduce.matches;
+    if (moving && !s.dragging) {
+      s.yaw += s.auto ? dt * 0.00013 : 0;
+      s.yaw += s.velocity;
+      s.velocity *= 0.94;
+    }
+    s.burst *= reduce.matches || !ambient ? 0 : 0.93;
+    let max = 0;
+    for (let i = 0; i < s.positions.length; i++) {
+      const d = s.target[i] - s.positions[i];
+      s.positions[i] += d * (reduce.matches || !ambient ? 1 : 0.085);
+      max = Math.max(max, Math.abs(d));
+    }
+    s.morphing = max > 0.003;
     ctx.clearRect(0, 0, w, h);
-    const unit = Math.min(w, h) * 0.42;
-    const cx = w / 2,
-      cy = h / 2;
-    // Calm geometric backdrop and orbital projection plane.
-    ctx.strokeStyle = "rgba(113, 186, 205, .08)";
-    ctx.lineWidth = 0.7;
-    const grid = Math.max(40, unit * 0.34);
+    const unit = Math.min(w, h) * 0.36 * s.zoom,
+      cx = w / 2,
+      cy = h * 0.48;
+    ctx.lineWidth = 0.65;
+    ctx.strokeStyle = "rgba(105,174,195,.1)";
+    const grid = Math.max(40, unit * 0.4);
     for (let x = cx % grid; x < w; x += grid) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -144,53 +558,81 @@
       ctx.beginPath();
       ctx.ellipse(
         cx,
-        cy + unit * 0.76,
-        unit * (1.05 + i * 0.12),
-        unit * (0.13 + i * 0.025),
+        cy + unit * 0.9,
+        unit * (1.08 + i * 0.12),
+        unit * (0.12 + i * 0.03),
         -0.08,
         0,
-        Math.PI * 2,
+        TAU,
       );
-      ctx.strokeStyle = `rgba(41,185,221,${0.24 - i * 0.06})`;
+      ctx.strokeStyle = `rgba(41,185,221,${0.27 - i * 0.06})`;
       ctx.stroke();
     }
-    const angle = Math.sin(t * 0.25) * 0.26 + scene.x * 0.55;
-    const tilt = -0.05 + scene.y * 0.28;
-    const scan = ((t * 0.26) % 2.2) - 1.1;
-    for (const p of points) {
-      const floatingY = p.y + Math.sin(t * 0.7 + p.seed) * 0.006;
-      const x = p.x * Math.cos(angle) + p.z * Math.sin(angle);
-      const z = -p.x * Math.sin(angle) + p.z * Math.cos(angle);
-      const y = floatingY * Math.cos(tilt) - z * Math.sin(tilt);
-      const perspective = 2.7 / (2.7 + z);
-      const band = Math.max(0, 1 - Math.abs(y - scan) * 11);
-      const alpha = 0.7 + (Math.sin(t + p.seed) + 1) * 0.09 + band * 0.1;
-      const px = cx + x * unit * perspective;
-      const py = cy + y * unit * perspective;
-      const size = (band > 0.1 ? 1.9 : 1.3) * perspective;
+    const ca = Math.cos(s.yaw),
+      sa = Math.sin(s.yaw),
+      cp = Math.cos(s.pitch - 0.06),
+      sp = Math.sin(s.pitch - 0.06),
+      scan = moving ? ((t * 0.00024) % 2.3) - 1.15 : 0;
+    for (let i = 0; i < N; i++) {
+      const n = noise[i],
+        p = i * 3;
+      const x0 = s.positions[p] + n.x * s.burst * 0.85,
+        y0 = s.positions[p + 1] + n.y * s.burst * 0.85,
+        z0 = s.positions[p + 2] + n.z * s.burst * 0.85;
+      const x = x0 * ca + z0 * sa,
+        z = -x0 * sa + z0 * ca,
+        y = y0 * cp - z * sp,
+        depth = y0 * sp + z * cp,
+        perspective = 3.4 / (3.4 + depth),
+        band = Math.max(0, 1 - Math.abs(y - scan) * 12);
       ctx.fillStyle =
-        band > 0.1 ? `rgba(75,221,255,${alpha})` : `rgba(214,239,244,${alpha})`;
-      ctx.fillRect(px, py, size, size);
+        band > 0.15
+          ? `rgba(60,217,255,${0.85 + band * 0.15})`
+          : `rgba(207,236,242,${0.65 + (depth + 1) * 0.1})`;
+      const size = (band > 0.1 ? 1.8 : 1.25) * perspective;
+      ctx.fillRect(
+        cx + x * unit * perspective,
+        cy + y * unit * perspective,
+        size,
+        size,
+      );
     }
-    // Floating points make the projection feel volumetric, without heavy blur.
-    for (const p of dust) {
-      const x = cx + p.x * unit * 1.5 + Math.sin(t * 0.2 + p.seed) * 8;
-      const y = cy + p.y * unit * 1.3 + Math.cos(t * 0.3 + p.seed) * 7;
-      ctx.fillStyle = `rgba(157,222,239,${0.14 + p.z * 0.35})`;
-      ctx.fillRect(x, y, 1.2, 1.2);
+    for (let i = 0; i < 40; i++) {
+      const n = noise[i];
+      ctx.fillStyle = "rgba(137,220,242,.35)";
+      ctx.fillRect(
+        cx +
+          n.x * unit * 1.5 +
+          Math.sin((moving ? t : 0) * 0.0002 + n.phase) * 5,
+        cy + n.y * unit * 1.4,
+        1,
+        1,
+      );
     }
-    if (!reducedMotion.matches) {
-      const sy = cy + scan * unit;
-      ctx.fillStyle = "rgba(41,185,221,.08)";
-      ctx.fillRect(cx - unit, sy, unit * 2, 1);
-    }
+    s.dirty = false;
   }
+  document.addEventListener("portfolio:motion", (event) => {
+    ambient = event.detail.enabled;
+    scenes.forEach((s) => (s.dirty = true));
+  });
+  reduce.addEventListener("change", () =>
+    scenes.forEach((s) => (s.dirty = true)),
+  );
   let previous = 0;
   function frame(time) {
     requestAnimationFrame(frame);
     if (document.hidden || time - previous < 32) return;
+    const dt = Math.min(time - previous, 50);
     previous = time;
-    for (const scene of scenes) if (scene.visible) draw(scene, time);
+    for (const s of scenes)
+      if (
+        s.visible &&
+        (s.dirty ||
+          s.morphing ||
+          s.burst > 0.002 ||
+          (ambient && !reduce.matches))
+      )
+        draw(s, time, dt);
   }
   requestAnimationFrame(frame);
 })();

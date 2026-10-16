@@ -108,6 +108,9 @@ function selectProject(index, focus = false) {
   else $("projectDemo").removeAttribute("href");
   $("previewUrl").textContent = p.title.toUpperCase() + " / INTERFACE STUDY";
   $("previewContent").innerHTML = visuals[p.visual]();
+  document.dispatchEvent(
+    new CustomEvent("portfolio:project", { detail: { index } }),
+  );
   if (focus) tabs[index].focus();
 }
 tabs.forEach((tab, i) => {

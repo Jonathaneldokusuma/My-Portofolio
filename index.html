@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
     <script src="hologram.js" defer></script>
+    <script src="motion.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -41,6 +42,14 @@
         ><a href="#contact"><b>CONTACT</b><small>05 / LET’S CONNECT</small></a>
       </nav>
       <div class="header-tools">
+        <button
+          id="motionToggle"
+          class="motion-toggle"
+          aria-label="Pause ambient motion"
+          aria-pressed="true"
+        >
+          MOTION ON
+        </button>
         <button
           id="audioToggle"
           class="sound"
@@ -71,6 +80,13 @@
     </nav>
     <aside class="rail">
       <span>JONATHAN ELDO KUSUMA — PORTFOLIO / 2026</span>
+      <nav class="rail-dots" aria-label="Jump to section">
+        <a href="#home" aria-label="Introduction"><span></span></a
+        ><a href="#projects" aria-label="Selected projects"><span></span></a
+        ><a href="#about" aria-label="Developer profile"><span></span></a
+        ><a href="#skills" aria-label="Interactive expertise"><span></span></a
+        ><a href="#contact" aria-label="Contact"><span></span></a>
+      </nav>
       <div class="rail-progress"><i id="railProgress"></i></div>
       <b id="currentPage">01</b><small>/ 05</small>
     </aside>
@@ -88,10 +104,38 @@
           <div class="ground"></div>
           <span class="world-word">CREATE.</span>
         </div>
-        <div class="hologram hero-hologram" aria-hidden="true">
-          <canvas class="hologram-canvas"></canvas
+        <div class="hologram hero-hologram">
+          <canvas
+            class="hologram-canvas"
+            tabindex="0"
+            role="img"
+            aria-label="Interactive JEK hologram. Drag to rotate; arrow keys rotate, plus and minus zoom, R resets."
+          ></canvas
           ><span class="hologram-top mono">JEK / IDENTITY PROJECTION</span
-          ><span class="hologram-bottom mono">DESIGN + CODE + CURIOSITY</span>
+          ><span class="hologram-bottom mono"
+            >DRAG TO ROTATE · DOUBLE-CLICK TO RESET</span
+          >
+          <div class="holo-controls" aria-label="Hero hologram controls">
+            <button data-holo-action="zoom-in" aria-label="Zoom in hologram">
+              +</button
+            ><button data-holo-action="zoom-out" aria-label="Zoom out hologram">
+              −</button
+            ><button
+              data-holo-action="pulse"
+              aria-label="Scatter and reassemble hologram"
+            >
+              PULSE</button
+            ><button data-holo-action="reset" aria-label="Reset hologram view">
+              RESET</button
+            ><button
+              data-holo-action="auto"
+              aria-label="Pause hologram rotation"
+              aria-pressed="true"
+            >
+              ROTATE ON
+            </button>
+          </div>
+          <span class="holo-state mono" role="status">IDENTITY / 100%</span>
         </div>
         <div class="hero-coordinate mono">
           FIELD NOTES / 001<br />SEMARANG, INDONESIA<br /><i class="dot"></i>
@@ -232,6 +276,13 @@
                 >INTERFACE STUDY / ILLUSTRATIVE PREVIEW</span
               >
             </div>
+            <div class="project-paging">
+              <span id="projectCount" class="mono">01 / 06</span>
+              <div>
+                <button id="projectPrev" aria-label="Previous project">←</button
+                ><button id="projectNext" aria-label="Next project">→</button>
+              </div>
+            </div>
             <div class="project-detail">
               <div>
                 <p class="eyebrow" id="projectType">FULL-STACK APPLICATION</p>
@@ -349,19 +400,100 @@
             hands-on project work.
           </p>
         </div>
-        <div class="holo-lab">
+        <div class="holo-lab world-lab">
           <div class="holo-lab-copy">
-            <p class="eyebrow">A LITTLE CREATIVE EXPERIMENT</p>
-            <h3>AN IDENTITY.<br />A THOUSAND POINTS.</h3>
-            <p>
-              Design meets code in a living point-cloud version of my JEK mark.
-            </p>
-            <span class="mono">MOVE YOUR POINTER TO EXPLORE ↗</span>
+            <p class="eyebrow">THE DEVELOPER’S WORLD</p>
+            <h3 class="world-heading">EXPLORE<br />MY UNIVERSE.</h3>
+            <div
+              id="worldTopics"
+              class="world-topics"
+              aria-label="Explore expertise topics"
+            >
+              <button data-world="identity" aria-controls="worldDetail">
+                <span>01</span
+                ><strong>IDENTITY<small>THE DEVELOPER</small></strong
+                ><b aria-hidden="true">↗</b></button
+              ><button data-world="web" aria-controls="worldDetail">
+                <span>02</span
+                ><strong
+                  >WEB SYSTEMS<small>INTERFACES & EXPERIENCES</small></strong
+                ><b aria-hidden="true">↗</b></button
+              ><button data-world="mobile" aria-controls="worldDetail">
+                <span>03</span
+                ><strong
+                  >MOBILE<small>CROSS-PLATFORM APPLICATIONS</small></strong
+                ><b aria-hidden="true">↗</b></button
+              ><button data-world="systems" aria-controls="worldDetail">
+                <span>04</span
+                ><strong>BACKEND<small>CONNECTED SYSTEMS</small></strong
+                ><b aria-hidden="true">↗</b></button
+              ><button data-world="design" aria-controls="worldDetail">
+                <span>05</span
+                ><strong>DESIGN<small>STRUCTURE & INTERACTION</small></strong
+                ><b aria-hidden="true">↗</b></button
+              ><button data-world="experiments" aria-controls="worldDetail">
+                <span>06</span
+                ><strong>EXPERIMENTS<small>CURIOSITY IN PRACTICE</small></strong
+                ><b aria-hidden="true">↗</b>
+              </button>
+            </div>
+            <article id="worldDetail" class="world-detail" hidden>
+              <p id="worldIndex" class="mono">01 / 06</p>
+              <h3 id="worldTitle">IDENTITY</h3>
+              <p id="worldDescription"></p>
+              <ul class="tags" id="worldTags"></ul>
+              <a id="worldLink" class="text-link" href="#about"
+                >EXPLORE MORE ↗</a
+              >
+              <div class="world-paging">
+                <button id="worldPrev" aria-label="Previous expertise topic">
+                  ← PREVIOUS</button
+                ><button id="worldNext" aria-label="Next expertise topic">
+                  NEXT →
+                </button>
+              </div>
+              <button id="worldBack">← ALL TOPICS</button>
+            </article>
           </div>
-          <div class="hologram lab-hologram" aria-hidden="true">
-            <canvas class="hologram-canvas"></canvas
-            ><span class="hologram-top mono">JEK / POINT CLOUD</span
-            ><span class="hologram-bottom mono">CONTINUOUSLY EVOLVING.</span>
+          <div class="hologram lab-hologram">
+            <canvas
+              class="hologram-canvas"
+              tabindex="0"
+              role="img"
+              aria-label="Interactive particle hologram. Drag to rotate; use arrow keys to rotate, plus and minus to zoom, R to reset."
+            ></canvas
+            ><span class="hologram-top mono" data-holo-label
+              >JEK / IDENTITY</span
+            ><span class="hologram-bottom mono"
+              >DRAG TO ROTATE · SCROLL WHEN FOCUSED TO ZOOM</span
+            >
+            <div class="holo-controls" aria-label="Hologram controls">
+              <button data-holo-action="zoom-in" aria-label="Zoom in hologram">
+                +</button
+              ><button
+                data-holo-action="zoom-out"
+                aria-label="Zoom out hologram"
+              >
+                −</button
+              ><button
+                data-holo-action="pulse"
+                aria-label="Scatter and reassemble hologram"
+              >
+                PULSE</button
+              ><button
+                data-holo-action="reset"
+                aria-label="Reset hologram view"
+              >
+                RESET</button
+              ><button
+                data-holo-action="auto"
+                aria-label="Pause hologram rotation"
+                aria-pressed="true"
+              >
+                ROTATE ON
+              </button>
+            </div>
+            <span class="holo-state mono" role="status">IDENTITY / 100%</span>
           </div>
         </div>
         <div class="skill-grid">

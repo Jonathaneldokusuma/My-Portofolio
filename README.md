@@ -29,3 +29,7 @@ Checked desktop and 390px mobile layouts, no horizontal document overflow at mob
 `jek-logo.svg` is the original geometric JEK monogram used in the header and as the favicon.
 
 `hologram.js` renders the original JEK point cloud in Canvas 2D, with scan lines, pointer tilt, visibility-aware rendering, and a reduced-motion presentation. A visible soundtrack prompt appears when the browser blocks autoplay.
+
+The expertise explorer offers six topics with details, previous/next navigation, and six morphing particle models. Both holograms support pointer dragging, inertia, zoom controls, pulse/reassembly, reset, and rotation pause. Keyboard: arrows rotate, +/- zoom, R resets, Enter pulses, Space toggles rotation. Scrolling over a focused canvas zooms; unfocused scrolling remains page navigation. Touch canvases retain vertical scrolling.
+
+`motion.js` provides progressive section reveals, animated project switching and paging, pointer lighting, and clickable section markers. The header's motion toggle pauses ambient motion; reduced-motion preferences are respected. Checked direct drag rotation, zoom and reset, all six topic models, topic return, keyboard zoom, project paging, motion controls, and a 390px layout with no horizontal document overflow.
