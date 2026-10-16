@@ -141,7 +141,9 @@ const observer = new IntersectionObserver(
         $("railProgress").style.height =
           `${((index + 1) / sections.length) * 100}%`;
         navLinks.forEach((link) => {
-          const active = link.hash === `#${entry.target.id}`;
+          const active =
+            link.hash === `#${entry.target.id}` ||
+            (entry.target.id === "skills" && link.hash === "#world");
           link.classList.toggle("active", active);
           if (active) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
