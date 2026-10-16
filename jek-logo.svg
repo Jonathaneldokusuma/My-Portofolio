@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>JEK — Jonathan Eldo Kusuma</title>
+  <path fill="#0a151e" d="M0 0h49l15 15v49H15L0 49z"/>
+  <path stroke="#29b9dd" stroke-width="1.5" d="M1 18V1h17M46 63h17V46"/>
+  <path stroke="#edf1f2" stroke-width="4" stroke-linecap="square" d="M10 18h12v24c0 7-12 7-12 0"/>
+  <path stroke="#29b9dd" stroke-width="4" stroke-linecap="square" d="M36 18h-8v28h8M28 32h7"/>
+  <path stroke="#edf1f2" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" d="M42 18v28M54 18 43 32l12 14"/>
+  <path stroke="#29b9dd" stroke-width="1.5" d="m49 3 12 12M3 49l12 12"/>
+</svg>

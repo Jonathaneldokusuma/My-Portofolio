@@ -20,8 +20,10 @@ Open http://127.0.0.1:4173. Vercel can serve the repository directly as a static
 
 Project content deliberately does not depend on the public GitHub API. Some repositories may be unavailable to signed-out visitors while GitHub reviews account visibility.
 
-Music is optional, starts only after a click, and pauses when the page becomes hidden. The pre-existing audio asset is retained. Google Fonts are optional external resources; local font fallbacks are provided.
+Music attempts autoplay at low volume, with a first-interaction fallback when browsers block sound. The mute control remembers the visitor's choice. Music pauses in hidden tabs and resumes when returning if enabled. The pre-existing audio asset is retained. Google Fonts are optional external resources; local font fallbacks are provided.
 
 ## Verification
 
 Checked desktop and 390px mobile layouts, no horizontal document overflow at mobile size, mobile menu, all six project panels and repository URLs, keyboard project switching, copy-email feedback, and browser error logs. Also ran `node --check script.js` and `git diff --check`.
+
+`jek-logo.svg` is the original geometric JEK monogram used in the header and as the favicon.

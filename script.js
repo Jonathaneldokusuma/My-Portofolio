@@ -179,30 +179,61 @@ $("copyEmail").addEventListener("click", async () => {
 });
 const audio = $("backgroundAudio");
 audio.volume = 0.18;
-$("audioToggle").addEventListener("click", async () => {
-  if (!audio.paused) {
-    audio.pause();
-    $("audioToggle").setAttribute("aria-pressed", "false");
-    $("audioToggle").setAttribute("aria-label", "Enable background music");
-  } else {
-    try {
-      await audio.play();
-      $("audioToggle").setAttribute("aria-pressed", "true");
-      $("audioToggle").setAttribute("aria-label", "Mute background music");
-    } catch {
-      $("audioToggle").setAttribute("aria-pressed", "false");
-      $("audioToggle").setAttribute(
-        "aria-label",
-        "Background music unavailable; try again",
-      );
-    }
+let musicEnabled = true;
+try {
+  musicEnabled = localStorage.getItem("jek-music") !== "off";
+} catch {}
+function syncMusicControl() {
+  const playing = !audio.paused;
+  $("audioToggle").setAttribute("aria-pressed", String(playing));
+  $("audioToggle").setAttribute(
+    "aria-label",
+    playing ? "Mute background music" : "Enable background music",
+  );
+  $("audioToggle").title = playing
+    ? "Music on - click to mute"
+    : "Music off - click to play";
+}
+async function startMusic() {
+  if (!musicEnabled || document.hidden) return;
+  try {
+    await audio.play();
+  } catch {
+    syncMusicControl();
   }
+}
+function retryMusicOnInteraction(event) {
+  if (event.target.closest?.("#audioToggle")) return;
+  if (musicEnabled && audio.paused) startMusic();
+}
+audio.addEventListener("play", syncMusicControl);
+audio.addEventListener("pause", syncMusicControl);
+audio.addEventListener("error", () => {
+  syncMusicControl();
+  $("audioToggle").title = "Music could not load - click to retry";
+});
+document.addEventListener("pointerdown", retryMusicOnInteraction, {
+  capture: true,
+});
+document.addEventListener("keydown", retryMusicOnInteraction, {
+  capture: true,
+});
+$("audioToggle").addEventListener("click", () => {
+  musicEnabled = audio.paused;
+  try {
+    localStorage.setItem("jek-music", musicEnabled ? "on" : "off");
+  } catch {}
+  if (musicEnabled) startMusic();
+  else audio.pause();
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && !audio.paused) {
-    audio.pause();
-    $("audioToggle").setAttribute("aria-pressed", "false");
-    $("audioToggle").setAttribute("aria-label", "Enable background music");
-  }
+  if (document.hidden) audio.pause();
+  else startMusic();
 });
+// Autoplay is best-effort: retry on real interaction when browsers block sound.
+if (!musicEnabled) {
+  audio.autoplay = false;
+  audio.pause();
+} else startMusic();
+syncMusicControl();
 $("year").textContent = String(new Date().getFullYear());
