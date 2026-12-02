@@ -207,3 +207,17 @@ html[data-motion="off"] .bp-text, html[data-motion="off"] .bp-num { opacity: 0.7
 }
 html[data-motion="off"] .is-glitching, html[data-motion="off"] .pv-cut { animation: none !important; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .is-glitching, .pv-cut.on { animation: none !important; } }
+
+/* ===== Contact: solid ink-blue block with white type ===== */
+.contact {
+  --ink: #fff; --muted: #ffffffb3; --cyan: #fff; --line: #ffffff40;
+  background: var(--band) !important; color: #fff;
+}
+.contact .eyebrow, .contact .mono, .contact p, .contact .question { color: #ffffffcc !important; }
+.contact h2, .contact h2 > a, .contact .email, .contact .socials a, .contact .socials button, .contact footer, .contact footer a, .contact .footer-logo { color: #fff !important; }
+.contact h2 span { color: transparent !important; -webkit-text-stroke: 1px #fff !important; }
+.contact .dot { background: #fff !important; }
+.contact .email, .contact .socials a, .contact .socials button { border-color: #ffffff55 !important; }
+.contact .socials button { background: transparent; }
+.contact .email:hover, .contact .socials a:hover, .contact .socials button:hover { color: #000 !important; }
+.contact.is-arriving::after { background: linear-gradient(90deg, transparent, #fff, transparent); }
