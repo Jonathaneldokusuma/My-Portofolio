@@ -7,10 +7,11 @@
 
   /* ---- typewriter questions ---- */
   const QUESTIONS = {
-    projects: "Why do ideas take flight?",
-    about: "Who stands behind the interface?",
-    skills: "What does a builder carry?",
-    contact: "What will we build next?",
+    projects: "What turns an idea into an app?",
+    summon: "Is it luck, or is it pity?",
+    about: "Why learn by building?",
+    skills: "Why Figma before code?",
+    contact: "What should we build next?",
   };
   function typeInto(el, text) {
     if (!motionOn()) {

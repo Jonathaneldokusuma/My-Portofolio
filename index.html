@@ -18,6 +18,8 @@
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" />
     <script type="importmap">
       {
         "imports": {
@@ -29,6 +31,7 @@
     <script type="module" src="relic.js"></script>
     <script src="theme.js" defer></script>
     <script src="glitch.js" defer></script>
+    <script src="gacha.js" defer></script>
     <script src="script.js" defer></script>
     <script src="hologram.js" defer></script>
     <script src="motion.js" defer></script>
@@ -49,11 +52,17 @@
         <a href="#home" class="active"
           ><b>INDEX</b><small>01 / INTRODUCTION</small></a
         ><a href="#projects"><b>WORKS</b><small>02 / PROJECT ARCHIVE</small></a
+        ><a href="#summon"><b>SUMMON</b><small>EX / GACHA DEMO</small></a
         ><a href="#about"><b>PROFILE</b><small>03 / THE DEVELOPER</small></a
         ><a href="#world"><b>WORLD</b><small>04 / TECH STACK</small></a
         ><a href="#contact"><b>CONTACT</b><small>05 / LET’S CONNECT</small></a>
       </nav>
       <div class="header-tools">
+        <nav class="header-social" aria-label="Social links">
+          <a href="https://github.com/Jonathaneldokusuma" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/jonathan-eldo-kusuma/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="mailto:jonathaneldokusuma@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+        </nav>
         <button
           id="motionToggle"
           class="motion-toggle"
@@ -86,7 +95,7 @@
       aria-label="Mobile navigation"
       hidden
     >
-      <a href="#home">01 / INDEX</a><a href="#projects">02 / WORKS</a
+      <a href="#home">01 / INDEX</a><a href="#projects">02 / WORKS</a><a href="#summon">EX / SUMMON</a
       ><a href="#about">03 / PROFILE</a><a href="#skills">04 / EXPERTISE</a
       ><a href="#contact">05 / CONTACT</a>
     </nav>
@@ -95,12 +104,13 @@
       <nav class="rail-dots" aria-label="Jump to section">
         <a href="#home" aria-label="Introduction"><span></span></a
         ><a href="#projects" aria-label="Selected projects"><span></span></a
+        ><a href="#summon" aria-label="Skill summon"><span></span></a
         ><a href="#about" aria-label="Developer profile"><span></span></a
         ><a href="#world" aria-label="Interactive expertise"><span></span></a
         ><a href="#contact" aria-label="Contact"><span></span></a>
       </nav>
       <div class="rail-progress"><i id="railProgress"></i></div>
-      <b id="currentPage">01</b><small>/ 05</small>
+      <b id="currentPage">01</b><small>/ 06</small>
     </aside>
     <main id="main">
       <section id="home" class="hero section" aria-labelledby="heroTitle">
@@ -113,7 +123,7 @@
           ></canvas>
           <svg id="relicLines" aria-hidden="true"></svg>
           <div id="relicLabels" aria-hidden="true"></div>
-          <p class="relic-question" id="relicQuestion" data-q="How do interfaces speak?"></p>
+          <p class="relic-question" id="relicQuestion" data-q="How does an API work?"></p>
           <span class="relic-hint mono">DRAG TO ROTATE · CLICK TO SHATTER</span>
           <div class="relic-readout mono" aria-hidden="true">
             SIGNAL.REPEAT.SIGNAL.<br />BUILD LEVEL...ANALYZING...<br />UNKNOWN.
@@ -299,6 +309,55 @@
             rel="noopener noreferrer"
             >ALL REPOSITORIES ↗</a
           >
+        </div>
+      </section>
+      <section id="summon" class="summon section" aria-labelledby="summonTitle">
+        <div class="section-top">
+          <p class="eyebrow">EX / SKILL SUMMON</p>
+          <span class="mono">A PLAYABLE DEMO OF MY PITY SIMULATOR</span>
+        </div>
+        <div class="section-heading">
+          <h2 id="summonTitle">SKILL <span>SUMMON</span></h2>
+          <p>
+            Real gacha math: 0.6% base 5★ rate, soft pity from pull 74,<br />
+            guaranteed at 90, a 50/50 rate-up, and a 4★ every 10 pulls.
+          </p>
+        </div>
+        <div class="summon-grid">
+          <aside class="summon-banner">
+            <p class="eyebrow">RATE-UP BANNER</p>
+            <div class="banner-feature">
+              <i class="fa-solid fa-music" aria-hidden="true"></i>
+              <div><span class="sc-stars">★★★★★</span><strong>TUNGKU STUDIO</strong><small class="mono">FEATURED PROJECT · 50% OF 5★</small></div>
+            </div>
+            <dl class="summon-stats">
+              <div><dt>5★ PITY</dt><dd><b id="pity5">0</b> / 90</dd></div>
+              <div><dt>4★ PITY</dt><dd><b id="pity4">0</b> / 10</dd></div>
+            </dl>
+            <div class="pity-track" aria-hidden="true"><i id="pityBar"></i><span style="left:82.2%">SOFT</span></div>
+            <p class="mono guarantee" id="guarantee">50/50 ACTIVE</p>
+            <div class="summon-buttons">
+              <button id="pull1" class="pull-btn">PULL ×1</button>
+              <button id="pull10" class="pull-btn primary">PULL ×10</button>
+            </div>
+            <dl class="summon-totals mono">
+              <div><dt>PULLS</dt><dd id="statTotal">0</dd></div>
+              <div><dt>5★</dt><dd id="statFive">0</dd></div>
+              <div><dt>4★</dt><dd id="statFour">0</dd></div>
+              <div><dt>PULLS / 5★</dt><dd id="statRate">—</dd></div>
+            </dl>
+            <button id="pullReset" class="mono reset-link">RESET</button>
+            <a class="text-link" href="https://gacha-pity-simulators.vercel.app/" target="_blank" rel="noopener noreferrer">FULL PITY SIMULATOR <span>↗</span></a>
+          </aside>
+          <div class="summon-main">
+            <div id="summonStage" class="summon-stage" aria-live="polite">
+              <p class="summon-empty mono">PRESS PULL TO BEGIN</p>
+            </div>
+            <div class="summon-log">
+              <p class="mono">5★ HISTORY</p>
+              <ul id="summonHistory"></ul>
+            </div>
+          </div>
         </div>
       </section>
       <section
@@ -491,10 +550,10 @@
             <h3>FRONTEND</h3>
             <p>Interfaces with structure,<br />clarity, and interaction.</p>
             <ul>
-              <li>React</li>
-              <li>JavaScript & TypeScript</li>
-              <li>HTML & CSS</li>
-              <li>Tailwind CSS · Vite</li>
+              <li><i class="devicon-react-original" aria-hidden="true"></i>React</li>
+              <li><i class="devicon-typescript-plain" aria-hidden="true"></i>JavaScript & TypeScript</li>
+              <li><i class="devicon-html5-plain" aria-hidden="true"></i>HTML & CSS</li>
+              <li><i class="devicon-tailwindcss-original devicon-tailwindcss-plain" aria-hidden="true"></i>Tailwind CSS · Vite</li>
             </ul>
             <span class="skill-symbol">&lt;/&gt;</span>
           </article>
@@ -503,10 +562,10 @@
             <h3>BACKEND</h3>
             <p>Application logic that<br />connects the experience.</p>
             <ul>
-              <li>Laravel & PHP</li>
-              <li>Node.js & Express</li>
-              <li>REST APIs</li>
-              <li>Firebase · Socket.IO</li>
+              <li><i class="devicon-laravel-original devicon-laravel-plain" aria-hidden="true"></i>Laravel & PHP</li>
+              <li><i class="devicon-nodejs-plain" aria-hidden="true"></i>Node.js & Express</li>
+              <li><i class="fa-solid fa-plug" aria-hidden="true"></i>REST APIs</li>
+              <li><i class="devicon-firebase-plain" aria-hidden="true"></i>Firebase · Socket.IO</li>
             </ul>
             <span class="skill-symbol">{ }</span>
           </article>
@@ -515,10 +574,10 @@
             <h3>CROSS-PLATFORM</h3>
             <p>One idea. Multiple<br />ways to experience it.</p>
             <ul>
-              <li>Flutter & Dart</li>
-              <li>Android & Web</li>
-              <li>API Integration</li>
-              <li>Responsive Layouts</li>
+              <li><i class="devicon-flutter-plain" aria-hidden="true"></i>Flutter & Dart</li>
+              <li><i class="devicon-android-plain" aria-hidden="true"></i>Android & Web</li>
+              <li><i class="fa-solid fa-diagram-project" aria-hidden="true"></i>API Integration</li>
+              <li><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>Responsive Layouts</li>
             </ul>
             <span class="skill-symbol">✳</span>
           </article>
@@ -527,10 +586,10 @@
             <h3>DESIGN & WORKFLOW</h3>
             <p>From initial concept<br />to a shareable result.</p>
             <ul>
-              <li>Figma</li>
-              <li>UI Design & Prototyping</li>
-              <li>Git & GitHub</li>
-              <li>Vercel · Docker</li>
+              <li><i class="devicon-figma-plain" aria-hidden="true"></i>Figma</li>
+              <li><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i>UI Design & Prototyping</li>
+              <li><i class="devicon-git-plain" aria-hidden="true"></i>Git & GitHub</li>
+              <li><i class="devicon-docker-plain" aria-hidden="true"></i>Vercel · Docker</li>
             </ul>
             <span class="skill-symbol">✳</span>
           </article>
@@ -569,13 +628,13 @@
               href="https://github.com/Jonathaneldokusuma"
               target="_blank"
               rel="noopener noreferrer"
-              >GITHUB ↗</a
+              ><span><i class="fa-brands fa-github"></i> GITHUB</span> ↗</a
             ><a
               href="https://www.linkedin.com/in/jonathan-eldo-kusuma/"
               target="_blank"
               rel="noopener noreferrer"
-              >LINKEDIN ↗</a
-            ><button id="copyEmail">COPY EMAIL +</button>
+              ><span><i class="fa-brands fa-linkedin-in"></i> LINKEDIN</span> ↗</a
+            ><button id="copyEmail"><span><i class="fa-regular fa-envelope"></i> COPY EMAIL</span> +</button>
           </div>
           <p id="contactStatus" role="status" class="mono"></p>
         </div>

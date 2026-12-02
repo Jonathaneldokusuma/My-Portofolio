@@ -88,6 +88,8 @@
     cut.classList.add("on");
   }
 
+  window.pvCut = screenCut;
+
   /* ---- sections glitch in as they arrive ---- */
   let lastCut = 0;
   const secObs = new IntersectionObserver(
@@ -110,11 +112,14 @@
   const q = document.getElementById("relicQuestion");
   const readout = document.querySelector(".relic-readout");
   const QUESTIONS = [
-    "How do interfaces speak?",
-    "Why do ideas take flight?",
-    "What remains after the build?",
-    "Who writes the next line?",
-    "Where does a signal go?",
+    "How does an API work?",
+    "Why Figma before code?",
+    "Why Laravel for the backend?",
+    "Flutter or native?",
+    "How do websockets stay realtime?",
+    "What makes an interface feel fast?",
+    "Why React?",
+    "Where does the data live?",
   ];
   let qi = 0;
   function typeQuestion(text) {
@@ -135,6 +140,15 @@
     window.dispatchEvent(new CustomEvent("relic:cut", { detail: { invert } }));
     if (invert) setTimeout(() => stage.classList.remove("is-inverted"), 260 + Math.random() * 500);
     qi = (qi + 1) % QUESTIONS.length;
+    // the caption jumps to a new spot on every cut
+    const spots = innerWidth < 900
+      ? [[50, 52], [50, 30], [50, 66]]
+      : [[64, 56], [56, 22], [80, 32], [76, 72], [48, 40], [86, 54]];
+    let spot;
+    do spot = rnd(spots); while (q.dataset.spot === String(spot));
+    q.dataset.spot = String(spot);
+    q.style.left = spot[0] + "%";
+    q.style.top = spot[1] + "%";
     setTimeout(() => typeQuestion(QUESTIONS[qi]), 200);
     if (readout) decode(readout, 800);
   }
