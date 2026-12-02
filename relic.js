@@ -146,7 +146,35 @@ function init() {
   }
 
   /* ---- model ---- */
+  // Some models ship as exploded views: drop any part that floats fully above
+  // the rest so it rests back on the parts beneath it.
+  function seatFloatingParts(obj) {
+    obj.updateMatrixWorld(true);
+    const parts = [];
+    obj.traverse((o) => o.isMesh && parts.push({ o, box: new THREE.Box3().setFromObject(o) }));
+    if (parts.length < 3) return;
+    const all = new THREE.Box3().setFromObject(obj);
+    const gap = (all.max.y - all.min.y) * 0.04;
+    for (const p of parts) {
+      const others = parts.filter((q) => q !== p);
+      const below = others.filter((q) =>
+        q.box.max.x > p.box.min.x && q.box.min.x < p.box.max.x &&
+        q.box.max.z > p.box.min.z && q.box.min.z < p.box.max.z);
+      if (!below.length) continue;
+      const top = Math.max(...below.map((q) => q.box.max.y));
+      if (p.box.min.y - top > gap) {
+        const dy = top - p.box.min.y - gap * 0.08;
+        const wp = p.o.getWorldPosition(new THREE.Vector3());
+        wp.y += dy;
+        p.o.position.copy(p.o.parent.worldToLocal(wp));
+        p.o.updateMatrixWorld(true);
+        p.box.setFromObject(p.o);
+      }
+    }
+  }
+
   function setModel(obj) {
+    seatFloatingParts(obj);
     modelGroup.clear();
     obj.traverse((o) => {
       if (o.isMesh) {

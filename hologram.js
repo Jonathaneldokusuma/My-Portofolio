@@ -217,6 +217,67 @@
     z: rand() * 2 - 1,
     phase: rand() * TAU,
   }));
+  /* Identity = Jonathan's face as a point cloud, sampled from the profile photo.
+     Points concentrate on edges (glasses, eyes, nose, lips, hair) with a rounded depth. */
+  (function buildFace() {
+    const img = new Image();
+    img.onload = () => {
+      const S = 170;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = S;
+      const cx2 = cv.getContext("2d", { willReadFrequently: true });
+      // face crop of the 1080x1080 photo
+      cx2.drawImage(img, 400, 170, 640, 660, 0, 0, S, S);
+      const px = cx2.getImageData(0, 0, S, S).data;
+      const L = new Float32Array(S * S);
+      for (let i = 0; i < S * S; i++)
+        L[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
+      const W = new Float32Array(S * S);
+      let total = 0;
+      for (let y = 1; y < S - 1; y++)
+        for (let x = 1; x < S - 1; x++) {
+          const i = y * S + x;
+          const gx = L[i + 1 - S] + 2 * L[i + 1] + L[i + 1 + S] - L[i - 1 - S] - 2 * L[i - 1] - L[i - 1 + S];
+          const gy = L[i + S - 1] + 2 * L[i + S] + L[i + S + 1] - L[i - S - 1] - 2 * L[i - S] - L[i - S + 1];
+          const edge = Math.hypot(gx, gy);
+          // elliptical head mask, soft border
+          const dx = (x / S - 0.52) / 0.46, dy = (y / S - 0.5) / 0.53;
+          const m = Math.max(0, 1 - Math.pow(dx * dx + dy * dy, 2));
+          const e = Math.max(0, edge - 0.18);
+          const w = (e * e * 6 + (L[i] < 0.28 ? 0.05 : 0) + 0.004) * m;
+          W[i] = w;
+          total += w;
+        }
+      const cum = new Float32Array(S * S);
+      for (let i = 0, acc = 0; i < S * S; i++) cum[i] = acc += W[i];
+      const out = new Float32Array(N * 3);
+      for (let n = 0; n < N; n++) {
+        const r = rand() * total;
+        let lo = 0, hi = cum.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (cum[mid] < r) lo = mid + 1;
+          else hi = mid;
+        }
+        const i = lo;
+        const x = i % S, y = Math.floor(i / S);
+        const u = x / S - 0.5, v = y / S - 0.5;
+        const rr = (u / 0.5) ** 2 + (v / 0.55) ** 2;
+        const bulge = Math.sqrt(Math.max(0, 1 - rr));
+        out[n * 3] = u * 1.75 + (rand() - 0.5) * 0.008;
+        out[n * 3 + 1] = v * 1.85 + (rand() - 0.5) * 0.008;
+        out[n * 3 + 2] = -bulge * 0.42 - (1 - L[i]) * 0.05;
+      }
+      models.identity = out;
+      for (const s of scenes)
+        if (s.mode === "identity") {
+          s.target = models.identity;
+          s.morphing = true;
+          s.dirty = true;
+        }
+    };
+    img.src = "625253408_18076463060623770_8708857957329127322_n.jpg";
+  })();
   let ambient = !reduce.matches;
   const scenes = [];
   function notify(scene) {
