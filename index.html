@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0b141c" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="jek-logo.svg" />
     <title>JEK — Jonathan Eldo Kusuma / Developer & Designer</title>
     <meta
@@ -13,10 +13,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="relic.js"></script>
+    <script src="theme.js" defer></script>
     <script src="script.js" defer></script>
     <script src="hologram.js" defer></script>
     <script src="motion.js" defer></script>
@@ -92,50 +103,21 @@
     </aside>
     <main id="main">
       <section id="home" class="hero section" aria-labelledby="heroTitle">
-        <div class="hero-world" aria-hidden="true">
-          <div class="orbital"></div>
-          <div class="city">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-            ><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="city city-back">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="ground"></div>
-          <span class="world-word">CREATE.</span>
-        </div>
-        <div class="hologram hero-hologram">
+        <div class="relic-stage">
           <canvas
-            class="hologram-canvas"
+            id="relic"
             tabindex="0"
             role="img"
-            aria-label="Interactive JEK hologram. Drag to rotate; arrow keys rotate, plus and minus zoom, R resets."
-          ></canvas
-          ><span class="hologram-top mono">JEK / IDENTITY PROJECTION</span
-          ><span class="hologram-bottom mono"
-            >BRUSH THE DUST · TAP FOR RIPPLE · HOLD TO BURST · DRAG TO ROTATE</span
-          >
-          <div class="holo-controls" aria-label="Hero hologram controls">
-            <button data-holo-action="zoom-in" aria-label="Zoom in hologram">
-              +</button
-            ><button data-holo-action="zoom-out" aria-label="Zoom out hologram">
-              −</button
-            ><button
-              data-holo-action="pulse"
-              aria-label="Scatter and reassemble hologram"
-            >
-              PULSE</button
-            ><button data-holo-action="reset" aria-label="Reset hologram view">
-              RESET</button
-            ><button
-              data-holo-action="auto"
-              aria-label="Pause hologram rotation"
-              aria-pressed="true"
-            >
-              ROTATE ON
-            </button>
+            aria-label="Interactive 3D model. Drag to rotate, click or press Enter to shatter it."
+          ></canvas>
+          <svg id="relicLines" aria-hidden="true"></svg>
+          <div id="relicLabels" aria-hidden="true"></div>
+          <p class="relic-question" id="relicQuestion" data-q="How do interfaces speak?"></p>
+          <span class="relic-hint mono">DRAG TO ROTATE · CLICK TO SHATTER</span>
+          <div class="relic-readout mono" aria-hidden="true">
+            SIGNAL.REPEAT.SIGNAL.<br />BUILD LEVEL...ANALYZING...<br />UNKNOWN.
+            MAXIMUM...COMPILING...<br />CREATIVE THRESHOLD EXCEEDED.<br />SEMARANG...ONLINE.
           </div>
-          <span class="holo-state mono" role="status">IDENTITY / 100%</span>
         </div>
         <div class="hero-coordinate mono">
           FIELD NOTES / 001<br />SEMARANG, INDONESIA<br /><i class="dot"></i>

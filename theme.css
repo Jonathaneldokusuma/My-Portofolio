@@ -1,0 +1,155 @@
+/* ===== Relic / blueprint theme — layered over style.css ===== */
+:root {
+  --bg: #000;
+  --panel: #0a0a0b;
+  --ink: #eceef1;
+  --muted: #8b9098;
+  --cyan: #b9c4ff;
+  --line: #ffffff1f;
+  --paper: #c6ccd3;
+  --blue-ink: #2337c6;
+  --band: #2350e0;
+  --serif: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+}
+body { background: #000; }
+::selection { background: var(--band); color: #fff; }
+header { background: linear-gradient(180deg, #000d, #0000) !important; border-bottom-color: #ffffff14 !important; }
+
+/* blue band rail, like an index tab on a document */
+.rail { background: var(--band); border-left: 0; color: #fff; }
+.rail > span, .rail > small { color: #ffffffb3; }
+.rail > b { color: #fff; }
+.rail-progress { background: #ffffff40; }
+.rail-progress i { background: #fff; }
+.rail-dots a span { border-color: #fff !important; }
+
+/* serif questions with a typing caret */
+.question {
+  font: italic 400 clamp(20px, 2vw, 28px) / 1.3 var(--serif);
+  margin: 26px 0 0;
+  min-height: 1.3em;
+  letter-spacing: 0.01em;
+}
+.question::after { content: "|"; font-style: normal; margin-left: 2px; animation: caret 1s steps(1) infinite; opacity: 0.8; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* ---------- HERO: relic stage ---------- */
+.hero { background: #000; }
+.relic-stage { position: absolute; inset: 0; z-index: 0; }
+.relic-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(40% 55% at 64% 48%, #ffffff10, transparent 70%);
+}
+#relic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; }
+.relic-stage.is-dragging #relic { cursor: grabbing; }
+#relicLines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#relicLines line { stroke: #ffffff70; stroke-width: 0.7; }
+#relicLines circle { fill: #fff; }
+#relicLabels { position: absolute; inset: 0; pointer-events: none; }
+.relic-label {
+  position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 6px;
+  font: 11px var(--mono); color: #e6e8ec; white-space: nowrap; margin: -8px 0 0 6px;
+}
+.relic-label.left { flex-direction: row-reverse; margin-left: 0; translate: calc(-100% - 6px) 0; }
+.relic-label small { font-size: 8px; letter-spacing: 1.5px; color: #8b9098; opacity: 0; transition: opacity 0.4s; }
+.hero:hover .relic-label small { opacity: 1; }
+.relic-question {
+  position: absolute; left: 64%; top: 56%; translate: -50% 0; margin: 0; pointer-events: none;
+  font: 400 clamp(20px, 2vw, 30px) var(--serif); color: #fff; text-shadow: 0 0 18px #000, 0 0 4px #000;
+}
+.relic-question::after { content: "|"; margin-left: 2px; animation: caret 1s steps(1) infinite; }
+.relic-hint { position: absolute; left: 64%; bottom: 100px; translate: -50% 0; font-size: 8px; color: #6f747c; letter-spacing: 2px; pointer-events: none; }
+.relic-readout {
+  position: absolute; right: calc(4vw + 10px); top: 46%; text-align: right; font-size: 8px; line-height: 1.7;
+  color: #cfd3d9; letter-spacing: 1px; pointer-events: none;
+}
+.relic-stage.is-shattering .relic-readout { animation: glitch 0.5s steps(2) 2; }
+@keyframes glitch { 50% { transform: translateX(4px); opacity: 0.4; } }
+.hero-coordinate { color: #9aa0a8; z-index: 2; }
+.hero-content {
+  z-index: 2; top: auto; bottom: 120px; transform: none; max-width: 44vw; pointer-events: none;
+}
+.hero-content a { pointer-events: auto; }
+.hero-content > .eyebrow { color: #9aa0a8; }
+.hero-content > .eyebrow span { color: #fff; }
+.hero h1 { font-size: clamp(54px, min(6.8vw, 12vh), 118px); font-weight: 700; margin: 18px 0 26px; }
+.hero h1 span { -webkit-text-stroke: 1px #ffffffcc; }
+.hero-bottom { gap: 40px; flex-wrap: wrap; }
+.hero-role span { color: #fff; }
+.hero-description { color: #9aa0a8; }
+.square-link { background: #000a; border-color: #ffffff40; }
+.square-link:hover { background: #fff; color: #000; }
+.hero-footer { z-index: 2; background: linear-gradient(0deg, #000, #0000); }
+.hero-footer b { color: #fff; }
+@media (max-width: 900px) {
+  .hero-content { max-width: none; bottom: 100px; }
+  .relic-question { left: 50%; top: 52%; }
+  .relic-hint, .relic-readout { display: none; }
+  .relic-label small { display: none; }
+}
+
+/* ---------- PAPER sections (blueprint) ---------- */
+.works, .expertise {
+  --bg: var(--paper);
+  --ink: #16227f;
+  --muted: #3d4c9f;
+  --cyan: var(--blue-ink);
+  --line: #2337c633;
+  color: var(--ink);
+  background:
+    radial-gradient(circle, #2337c655 1.1px, transparent 1.5px) 0 0 / 56px 56px,
+    var(--paper);
+}
+.works > :not(.blueprint), .expertise > :not(.blueprint) { position: relative; z-index: 1; }
+.works h2 span, .expertise h2 span { color: transparent; -webkit-text-stroke: 1px var(--blue-ink); }
+.works .question, .expertise .question { color: #1b2a8a; }
+.project-tabs button, .project-tabs [role="tab"] { color: var(--ink); background: transparent; }
+.project-tabs [aria-selected="true"] { background: #2337c614 !important; }
+.project-visual { --ink: #eceef1; --muted: #8b9098; --cyan: #b9c4ff; --line: #ffffff1f; background: #000 !important; color: var(--ink); }
+.tags li { border-color: var(--line) !important; color: var(--ink) !important; background: transparent !important; }
+.skill-grid article { background: #ffffff26 !important; border-color: var(--line) !important; color: var(--ink); }
+.skill-grid article p, .skill-grid article li { color: var(--muted) !important; }
+.skill-symbol { color: #2337c622 !important; }
+.archive-footer, .also-exploring { color: var(--muted); }
+.also-exploring a:hover { color: var(--blue-ink); }
+
+/* the particle lab stays a black inset panel, like film frames on paper */
+.holo-lab {
+  --ink: #eceef1; --muted: #8b9098; --cyan: #b9c4ff; --line: #ffffff1f;
+  background: #000 !important; color: var(--ink); border: 0 !important;
+}
+.holo-lab .world-topics button { color: var(--ink); }
+
+.blueprint { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.blueprint g > * {
+  stroke: var(--blue-ink); stroke-width: 1; opacity: 0.45;
+  stroke-dasharray: var(--len, 2000); stroke-dashoffset: var(--len, 2000);
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.blueprint.is-drawn g > * { stroke-dashoffset: 0; }
+.blueprint g > :nth-child(3n) { transition-delay: 0.3s; }
+.blueprint g > :nth-child(3n + 1) { transition-delay: 0.6s; }
+.bp-text { font: 10px var(--mono); fill: var(--blue-ink); letter-spacing: 1px; opacity: 0; transition: opacity 1s 1.6s; }
+.bp-num { font: 11px var(--mono); fill: var(--blue-ink); opacity: 0; transition: opacity 0.8s 1.2s; }
+.blueprint.is-drawn .bp-text { opacity: 0.8; }
+.blueprint.is-drawn .bp-num { opacity: 0.55; }
+
+/* ---------- BLACK sections ---------- */
+.profile { background: #000; }
+.portrait-wrap { background: #0b0b0c; }
+.portrait-overlay { background: linear-gradient(180deg, transparent 45%, #000d) !important; mix-blend-mode: normal !important; }
+.portrait-wrap img { filter: grayscale(1) contrast(1.15) brightness(0.95); }
+.profile-copy .lead { color: #e6e8ec; }
+.contact { background: #050506; }
+.dot { background: #fff !important; }
+
+/* section-arrival sweep: white on black, ink-blue on paper */
+.section.is-arriving::after { background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 20px #fff8; }
+.works.is-arriving::after, .expertise.is-arriving::after { background: linear-gradient(90deg, transparent, var(--blue-ink), transparent); box-shadow: none; }
+
+html[data-motion="off"] .blueprint g > * { stroke-dashoffset: 0; transition: none; }
+html[data-motion="off"] .bp-text, html[data-motion="off"] .bp-num { opacity: 0.7; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .blueprint g > * { stroke-dashoffset: 0; transition: none; }
+  .question::after, .relic-question::after { animation: none; }
+}
