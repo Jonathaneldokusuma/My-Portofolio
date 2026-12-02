@@ -260,6 +260,13 @@ function init() {
     else return;
     e.preventDefault();
   });
+  // PV-style jump cut: snap to a new angle with a small burst
+  window.addEventListener("relic:cut", () => {
+    yaw += 0.9 + Math.random() * 2.2;
+    pitch = (Math.random() - 0.5) * 0.6;
+    vel = 0;
+    burst = Math.max(burst, 0.35);
+  });
   function shatter() {
     burst = 1;
     stage.classList.remove("is-shattering");

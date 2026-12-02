@@ -584,7 +584,7 @@
       cx = w / 2,
       cy = h * 0.48;
     ctx.lineWidth = 0.65;
-    ctx.strokeStyle = "rgba(105,174,195,.1)";
+    ctx.strokeStyle = "rgba(161,161,161,.1)";
     const grid = Math.max(40, unit * 0.4);
     for (let x = cx % grid; x < w; x += grid) {
       ctx.beginPath();
@@ -609,7 +609,7 @@
         0,
         TAU,
       );
-      ctx.strokeStyle = `rgba(41,185,221,${0.27 - i * 0.06})`;
+      ctx.strokeStyle = `rgba(157,157,157,${0.27 - i * 0.06})`;
       ctx.stroke();
     }
     const ca = Math.cos(s.yaw),
@@ -628,7 +628,7 @@
         r = age * (w.big ? 0.7 : 0.45);
       ctx.beginPath();
       ctx.arc(w.x, w.y, r, 0, TAU);
-      ctx.strokeStyle = `rgba(60,217,255,${0.35 * (1 - age / (w.big ? 1400 : 1000))})`;
+      ctx.strokeStyle = `rgba(186,186,186,${0.35 * (1 - age / (w.big ? 1400 : 1000))})`;
       ctx.stroke();
     }
     for (let i = 0; i < N; i++) {
@@ -680,10 +680,10 @@
       if (disp > 0.15) unsettled++;
       ctx.fillStyle =
         disp > 3
-          ? `rgba(160,240,255,${Math.min(1, 0.6 + disp * 0.03)})`
+          ? `rgba(224,224,224,${Math.min(1, 0.6 + disp * 0.03)})`
           : band > 0.15
-            ? `rgba(60,217,255,${0.85 + band * 0.15})`
-            : `rgba(207,236,242,${0.65 + (depth + 1) * 0.1})`;
+            ? `rgba(186,186,186,${0.85 + band * 0.15})`
+            : `rgba(230,230,230,${0.65 + (depth + 1) * 0.1})`;
       const size = (band > 0.1 || disp > 3 ? 1.8 : 1.25) * perspective;
       ctx.fillRect(sx + ox, sy + oy, size, size);
     }
@@ -691,14 +691,14 @@
     if (s.hover) {
       ctx.beginPath();
       ctx.arc(s.hx, s.hy, R, 0, TAU);
-      ctx.strokeStyle = "rgba(60,217,255,.12)";
+      ctx.strokeStyle = "rgba(186,186,186,.12)";
       ctx.setLineDash([3, 5]);
       ctx.stroke();
       ctx.setLineDash([]);
     }
     for (let i = 0; i < 40; i++) {
       const n = noise[i];
-      ctx.fillStyle = "rgba(137,220,242,.35)";
+      ctx.fillStyle = "rgba(204,204,204,.35)";
       ctx.fillRect(
         cx +
           n.x * unit * 1.5 +

@@ -4,7 +4,7 @@
   --panel: #0a0a0b;
   --ink: #eceef1;
   --muted: #8b9098;
-  --cyan: #b9c4ff;
+  --cyan: #5b78ff;
   --line: #ffffff1f;
   --paper: #c6ccd3;
   --blue-ink: #2337c6;
@@ -105,7 +105,7 @@ header { background: linear-gradient(180deg, #000d, #0000) !important; border-bo
 .works .question, .expertise .question { color: #1b2a8a; }
 .project-tabs button, .project-tabs [role="tab"] { color: var(--ink); background: transparent; }
 .project-tabs [aria-selected="true"] { background: #2337c614 !important; }
-.project-visual { --ink: #eceef1; --muted: #8b9098; --cyan: #b9c4ff; --line: #ffffff1f; background: #000 !important; color: var(--ink); }
+.project-visual { --ink: #eceef1; --muted: #8b9098; --cyan: #5b78ff; --line: #ffffff1f; background: #000 !important; color: var(--ink); }
 .tags li { border-color: var(--line) !important; color: var(--ink) !important; background: transparent !important; }
 .skill-grid article { background: #ffffff26 !important; border-color: var(--line) !important; color: var(--ink); }
 .skill-grid article p, .skill-grid article li { color: var(--muted) !important; }
@@ -115,7 +115,7 @@ header { background: linear-gradient(180deg, #000d, #0000) !important; border-bo
 
 /* the particle lab stays a black inset panel, like film frames on paper */
 .holo-lab {
-  --ink: #eceef1; --muted: #8b9098; --cyan: #b9c4ff; --line: #ffffff1f;
+  --ink: #eceef1; --muted: #8b9098; --cyan: #5b78ff; --line: #ffffff1f;
   background: #000 !important; color: var(--ink); border: 0 !important;
 }
 .holo-lab .world-topics button { color: var(--ink); }
@@ -153,3 +153,57 @@ html[data-motion="off"] .bp-text, html[data-motion="off"] .bp-num { opacity: 0.7
   .blueprint g > * { stroke-dashoffset: 0; transition: none; }
   .question::after, .relic-question::after { animation: none; }
 }
+
+/* ===== Unified accents: black / white / ink blue only ===== */
+.profile-copy h2 span, .contact h2 span { color: transparent; -webkit-text-stroke: 1px #fff; }
+.eyebrow { color: var(--cyan); }
+.sound-prompt { background: #000 !important; border: 1px solid #ffffff30 !important; }
+.desktop-nav a.active, .desktop-nav a:hover { color: #fff; }
+.desktop-nav a.active::after, .desktop-nav a::after { background: var(--band) !important; }
+
+/* ===== PV glitch layer ===== */
+.is-glitching { animation: pv-slice 0.42s steps(1) both; }
+@keyframes pv-slice {
+  0%   { clip-path: inset(12% 0 64% 0); transform: translateX(-14px); filter: drop-shadow(4px 0 #2350e0) drop-shadow(-4px 0 #fff); }
+  15%  { clip-path: inset(58% 0 8% 0);  transform: translateX(10px); }
+  30%  { clip-path: inset(30% 0 41% 0); transform: translateX(-6px) skewX(-8deg); }
+  45%  { clip-path: inset(0 0 82% 0);   transform: translateX(16px); filter: drop-shadow(-3px 0 #2350e0) drop-shadow(3px 0 #fff); }
+  60%  { clip-path: inset(77% 0 0 0);   transform: translateX(-10px); }
+  75%  { clip-path: inset(40% 0 22% 0); transform: translateX(4px); filter: none; }
+  100% { clip-path: none; transform: none; filter: none; }
+}
+.relic-stage.is-glitching { animation-name: pv-slice-soft; }
+@keyframes pv-slice-soft {
+  0%   { transform: translateX(-8px); filter: drop-shadow(6px 0 #2350e0) contrast(1.4); }
+  20%  { transform: translateX(10px) scaleY(1.02); filter: drop-shadow(-6px 0 #fff); }
+  40%  { transform: translateX(-3px); filter: brightness(1.8) contrast(2); }
+  60%  { transform: translateX(5px); filter: drop-shadow(4px 0 #2350e0); }
+  100% { transform: none; filter: none; }
+}
+/* inverted cut frame: the black stage briefly becomes a pale paper frame */
+.relic-stage.is-inverted { filter: invert(1) contrast(1.1); background: #000; }
+.relic-stage.is-inverted::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle, #0004 1px, transparent 1.4px) 0 0 / 48px 48px;
+}
+
+.pv-cut { position: fixed; inset: 0; z-index: 400; pointer-events: none; opacity: 0; }
+.pv-cut i { position: absolute; left: -10%; right: -10%; mix-blend-mode: difference; }
+.pv-cut span {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  font: 11px var(--mono); letter-spacing: 3px; color: #fff; mix-blend-mode: difference;
+}
+.pv-cut.on { animation: pv-cut 0.32s steps(3) forwards; }
+@keyframes pv-cut {
+  0% { opacity: 1; }
+  33% { opacity: 1; transform: translateY(-2%); }
+  66% { opacity: 0.8; transform: translateY(3%) scaleY(1.2); }
+  100% { opacity: 0; }
+}
+/* faint scanlines over the hero for a filmed-screen texture */
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px);
+}
+html[data-motion="off"] .is-glitching, html[data-motion="off"] .pv-cut { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .is-glitching, .pv-cut.on { animation: none !important; } }
