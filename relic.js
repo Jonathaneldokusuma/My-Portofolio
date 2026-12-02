@@ -205,6 +205,42 @@ function init() {
     () => {}, // no model.glb yet: keep the placeholder
   );
 
+  /* ---- angel wings behind the model (wings.glb) ---- */
+  const wingRoot = new THREE.Group();
+  const wingL = new THREE.Group(), wingR = new THREE.Group();
+  wingRoot.add(wingL, wingR);
+  wingRoot.position.set(0, 0.25, -0.7);
+  root.add(wingRoot);
+  const wingEdge = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12 });
+  new GLTFLoader().load(
+    "wings.glb",
+    (gltf) => {
+      const obj = gltf.scene;
+      const box = new THREE.Box3().setFromObject(obj);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const scale = 3.7 / Math.max(size.x, size.y);
+      obj.updateMatrixWorld(true);
+      const meshes = [];
+      obj.traverse((o) => o.isMesh && meshes.push(o));
+      for (const m of meshes) {
+        const geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
+        geo.translate(-center.x, -center.y, -center.z);
+        geo.scale(scale, scale, scale);
+        geo.computeBoundingBox();
+        const mx = (geo.boundingBox.min.x + geo.boundingBox.max.x) / 2;
+        const mesh = new THREE.Mesh(geo, stoneMat);
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 40), wingEdge));
+        (mx < 0 ? wingL : wingR).add(mesh);
+      }
+      // if the model is one merged mesh, flapping is skipped but it still shows
+      shards.forEach((s) => (s.visible = false));
+      stage.dataset.wings = "loaded";
+    },
+    undefined,
+    () => {}, // keep the shard fans if wings.glb is missing
+  );
+
   /* ---- layout ---- */
   let W = 0, H = 0, narrow = false;
   function resize() {
@@ -312,6 +348,14 @@ function init() {
       );
       s.rotation.x = burst * (i % 2 ? 0.9 : -0.9);
     }
+
+    // wings: slow flap, follow the model a little, spread wide on shatter
+    const flap = (live ? Math.sin(t * 1.1) * 0.12 : 0) + burst * 0.7;
+    wingL.rotation.y = flap;
+    wingR.rotation.y = -flap;
+    wingRoot.rotation.y = Math.sin(yaw) * 0.12;
+    wingRoot.position.y = 0.25 + (live ? Math.sin(t * 0.8) * 0.06 : 0) + burst * 0.2;
+    wingRoot.scale.setScalar(1 + burst * 0.15);
 
     for (let i = 0; i < P; i++) {
       const s = pSeed[i];

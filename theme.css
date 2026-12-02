@@ -221,3 +221,6 @@ html[data-motion="off"] .is-glitching, html[data-motion="off"] .pv-cut { animati
 .contact .socials button { background: transparent; }
 .contact .email:hover, .contact .socials a:hover, .contact .socials button:hover { color: #000 !important; }
 .contact.is-arriving::after { background: linear-gradient(90deg, transparent, #fff, transparent); }
+
+.model-credits a { text-decoration: underline; text-underline-offset: 2px; }
+
