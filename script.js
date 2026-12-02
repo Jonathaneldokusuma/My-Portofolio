@@ -5,7 +5,7 @@ const projects = [
     type: "FULL-STACK APPLICATION",
     description:
       "A music studio booking system connecting a client portal, an internal management dashboard, and a Laravel API. Built around bookings, quotations, invoices, and realtime project updates.",
-    tags: ["React", "Laravel", "Firebase", "Vite"],
+    tags: ["React", "Laravel", "Firebase", "Tailwind", "Midtrans"],
     repo: "Tungku-Studio",
     demo: "https://tungku-studio.vercel.app",
     visual: "studio",
@@ -14,8 +14,8 @@ const projects = [
     title: "TOMAS",
     type: "WEB & MOBILE PLATFORM",
     description:
-      "A home services booking platform with separate customer and worker apps. Includes booking workflows, worker verification, payments, and two-way job completion confirmation.",
-    tags: ["Flutter", "Dart", "Laravel", "REST APIs"],
+      "A home services platform with a customer app, a worker app, and a Laravel admin panel. Includes booking workflows, worker verification and badges, payments, worker deposits, and two-way job completion confirmation.",
+    tags: ["Flutter", "Dart", "Laravel", "REST APIs", "Docker"],
     repo: "tomas",
     visual: "mobile",
   },
@@ -24,17 +24,17 @@ const projects = [
     type: "DONATION PLATFORM PROTOTYPE",
     description:
       "A Flutter and Node.js prototype for donation and assistance workflows. Includes role-based dashboards, campaign search, realtime chat, and simulated donation payments.",
-    tags: ["Flutter", "TypeScript", "Express", "Socket.IO"],
+    tags: ["Flutter", "TypeScript", "Express", "Socket.IO", "Firebase"],
     repo: "NSD-Nusantara-Spirit-Dono-",
     visual: "donation",
   },
   {
-    title: "Anti-Judol",
-    type: "CHROME MANIFEST V3 EXTENSION",
+    title: "NoBet",
+    type: "ANTI-JUDOL CHROME EXTENSION",
     description:
-      "A local-first extension for configurable site blocking and suspected gambling-promotion comment filtering. Includes domain exceptions, sensitivity controls, and reversible hiding. Rule-based detection can produce false positives.",
-    tags: ["JavaScript", "Manifest V3", "DOM APIs"],
-    repo: "Anti-Judol",
+      "An experimental, local-first Chrome extension that blocks online-gambling domains and gambling search queries, with optional on-device page analysis using bundled OCR. Rule-based detection can produce false positives.",
+    tags: ["JavaScript", "Manifest V3", "Tesseract OCR", "MIT"],
+    repo: "NoBet",
     visual: "extension",
   },
   {

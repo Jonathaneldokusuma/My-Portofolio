@@ -2255,3 +2255,53 @@ html[data-motion="off"] .hero-world {
     transform: none !important;
   }
 }
+
+/* ---- Smoother section transitions ---- */
+.reveal {
+  transition:
+    opacity 1s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    filter 1s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+}
+.reveal:not(.is-visible) {
+  transform: translateY(32px);
+  filter: blur(6px);
+}
+/* Sections gently recede as they scroll out (browsers with scroll timelines). */
+@supports (animation-timeline: view()) {
+  html[data-motion="on"] :is(.section-top, .section-heading, .project-layout, .profile-grid, .holo-lab, .contact-main) {
+    animation: section-recede linear none;
+    animation-timeline: view();
+    animation-range: exit 10% exit 100%;
+  }
+  @keyframes section-recede {
+    to { opacity: 0.2; transform: translateY(-24px) scale(0.985); filter: blur(3px); }
+  }
+}
+/* Hologram scan sweep when arriving at a section from the nav. */
+.section.is-arriving::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(60, 217, 255, 0.9), transparent);
+  box-shadow: 0 0 24px rgba(60, 217, 255, 0.6);
+  pointer-events: none;
+  z-index: 5;
+  animation: arrive-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes arrive-sweep {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(100vh); opacity: 0; }
+}
+.also-exploring a { color: inherit; border-bottom: 1px solid transparent; transition: color 0.25s, border-color 0.25s; }
+.also-exploring a:hover { color: #3cd9ff; border-color: currentColor; }
+.hologram-canvas { cursor: crosshair; }
+.hologram.is-dragging .hologram-canvas { cursor: grabbing; }
+html[data-motion="off"] .section.is-arriving::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.is-visible) { filter: none; }
+  .section.is-arriving::after { display: none; }
+}

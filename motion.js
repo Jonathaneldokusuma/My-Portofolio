@@ -134,4 +134,18 @@
     }),
   );
   mark();
+  // Scan sweep across the section you jump to from any in-page link.
+  document.querySelectorAll('a[href^="#"]').forEach((link) =>
+    link.addEventListener("click", () => {
+      if (!enabled) return;
+      const target = document.querySelector(link.hash);
+      const section = target?.closest(".section");
+      if (!section) return;
+      section.classList.remove("is-arriving");
+      setTimeout(() => {
+        section.classList.add("is-arriving");
+        setTimeout(() => section.classList.remove("is-arriving"), 1000);
+      }, 450);
+    }),
+  );
 })();

@@ -273,6 +273,17 @@
       lastX: 0,
       lastY: 0,
       moved: 0,
+      // brush / ripple state: per-particle screen offsets that spring back
+      ox: new Float32Array(N),
+      oy: new Float32Array(N),
+      hover: false,
+      hx: 0,
+      hy: 0,
+      hvx: 0,
+      hvy: 0,
+      waves: [],
+      settling: false,
+      downAt: 0,
     };
     scenes.push(scene);
     new ResizeObserver(() => {
@@ -299,13 +310,29 @@
       scene.lastY = e.clientY;
       scene.moved = 0;
       scene.velocity = 0;
+      scene.downAt = performance.now();
       canvas.setPointerCapture(e.pointerId);
       canvas.focus({ preventScroll: true });
       host.classList.add("is-dragging");
       notify(scene);
     });
+    const local = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
     canvas.addEventListener("pointermove", (e) => {
-      if (!scene.dragging) return;
+      if (!scene.dragging) {
+        // Brush: hovering sweeps the particle dust aside.
+        if (e.pointerType === "touch") return;
+        const [x, y] = local(e);
+        scene.hvx = x - scene.hx;
+        scene.hvy = y - scene.hy;
+        scene.hx = x;
+        scene.hy = y;
+        scene.hover = true;
+        scene.dirty = true;
+        return;
+      }
       const dx = e.clientX - scene.lastX,
         dy = e.clientY - scene.lastY;
       scene.yaw += dx * 0.009;
@@ -321,7 +348,24 @@
       host.classList.remove("is-dragging");
       notify(scene);
     };
-    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointerup", (e) => {
+      if (scene.dragging && scene.moved < 6) {
+        const [x, y] = local(e);
+        if (performance.now() - scene.downAt > 450) {
+          // Hold and release: the whole projection bursts into dust and reforms.
+          scene.burst = 1;
+          scene.waves.push({ x, y, t: performance.now(), big: true });
+        } else {
+          // Tap: a ripple runs through the particles.
+          scene.waves.push({ x, y, t: performance.now(), big: false });
+        }
+      }
+      end();
+    });
+    canvas.addEventListener("pointerleave", () => {
+      scene.hover = false;
+      scene.dirty = true;
+    });
     canvas.addEventListener("pointercancel", end);
     canvas.addEventListener("lostpointercapture", end);
     canvas.addEventListener("dblclick", () => reset(scene));
@@ -450,7 +494,7 @@
       title: "STAYING CURIOUS",
       description:
         "Experiments are where I learn. Browser extensions, transcription tools, probability simulators, and particle scenes let me try new ideas and understand how things work.",
-      tags: ["Anti-Judol", "SummarizeVid", "Pity Simulator", "Creative Coding"],
+      tags: ["NoBet", "SummarizeVid", "Vid2ASCII", "Terraforge"],
       href: "#projects",
     },
   ];
@@ -573,6 +617,20 @@
       cp = Math.cos(s.pitch - 0.06),
       sp = Math.sin(s.pitch - 0.06),
       scan = moving ? ((t * 0.00024) % 2.3) - 1.15 : 0;
+    s.waves = s.waves.filter((w) => t - w.t < (w.big ? 1400 : 1000));
+    const R = Math.max(46, unit * 0.32),
+      speed = Math.min(30, Math.hypot(s.hvx, s.hvy));
+    s.hvx *= 0.6;
+    s.hvy *= 0.6;
+    let unsettled = 0;
+    for (const w of s.waves) {
+      const age = t - w.t,
+        r = age * (w.big ? 0.7 : 0.45);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, r, 0, TAU);
+      ctx.strokeStyle = `rgba(60,217,255,${0.35 * (1 - age / (w.big ? 1400 : 1000))})`;
+      ctx.stroke();
+    }
     for (let i = 0; i < N; i++) {
       const n = noise[i],
         p = i * 3;
@@ -585,17 +643,58 @@
         depth = y0 * sp + z * cp,
         perspective = 3.4 / (3.4 + depth),
         band = Math.max(0, 1 - Math.abs(y - scan) * 12);
+      const sx = cx + x * unit * perspective,
+        sy = cy + y * unit * perspective;
+      let ox = s.ox[i],
+        oy = s.oy[i];
+      if (s.hover) {
+        const dx = sx + ox - s.hx,
+          dy = sy + oy - s.hy,
+          d = Math.hypot(dx, dy) || 1;
+        if (d < R) {
+          const f = (1 - d / R) * (2.2 + speed * 0.35);
+          ox += (dx / d) * f + s.hvx * 0.08 * (1 - d / R);
+          oy += (dy / d) * f + s.hvy * 0.08 * (1 - d / R);
+        }
+      }
+      for (const w of s.waves) {
+        const age = t - w.t,
+          life = w.big ? 1400 : 1000,
+          r = age * (w.big ? 0.7 : 0.45),
+          dx = sx - w.x,
+          dy = sy - w.y,
+          d = Math.hypot(dx, dy) || 1,
+          gap = Math.abs(d - r);
+        if (gap < 22) {
+          const f = (1 - gap / 22) * (w.big ? 9 : 5) * (1 - age / life);
+          ox += (dx / d) * f;
+          oy += (dy / d) * f;
+        }
+      }
+      // Spring back toward the true shape.
+      ox *= 0.9;
+      oy *= 0.9;
+      s.ox[i] = ox;
+      s.oy[i] = oy;
+      const disp = Math.abs(ox) + Math.abs(oy);
+      if (disp > 0.15) unsettled++;
       ctx.fillStyle =
-        band > 0.15
-          ? `rgba(60,217,255,${0.85 + band * 0.15})`
-          : `rgba(207,236,242,${0.65 + (depth + 1) * 0.1})`;
-      const size = (band > 0.1 ? 1.8 : 1.25) * perspective;
-      ctx.fillRect(
-        cx + x * unit * perspective,
-        cy + y * unit * perspective,
-        size,
-        size,
-      );
+        disp > 3
+          ? `rgba(160,240,255,${Math.min(1, 0.6 + disp * 0.03)})`
+          : band > 0.15
+            ? `rgba(60,217,255,${0.85 + band * 0.15})`
+            : `rgba(207,236,242,${0.65 + (depth + 1) * 0.1})`;
+      const size = (band > 0.1 || disp > 3 ? 1.8 : 1.25) * perspective;
+      ctx.fillRect(sx + ox, sy + oy, size, size);
+    }
+    s.settling = unsettled > 0;
+    if (s.hover) {
+      ctx.beginPath();
+      ctx.arc(s.hx, s.hy, R, 0, TAU);
+      ctx.strokeStyle = "rgba(60,217,255,.12)";
+      ctx.setLineDash([3, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
     for (let i = 0; i < 40; i++) {
       const n = noise[i];
@@ -630,6 +729,9 @@
         (s.dirty ||
           s.morphing ||
           s.burst > 0.002 ||
+          s.hover ||
+          s.settling ||
+          s.waves.length ||
           (ambient && !reduce.matches))
       )
         draw(s, time, dt);
