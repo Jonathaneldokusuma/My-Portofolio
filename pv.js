@@ -312,4 +312,115 @@
     h.classList.add("pv-wipe");
     io.observe(h);
   });
+
+  /* =================== PV design language across the site =================== */
+
+  /* big serif chapter letters with leader lines (like the PV's floating U / M / E) */
+  const LETTERS = { projects: ["W", "WORKS / ARCHIVE"], about: ["P", "PROFILE / ORIGIN"], skills: ["T", "TOOLKIT / SYSTEMS"], contact: ["C", "OPEN CHANNEL"] };
+  const letterObs = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.isIntersecting)), { threshold: 0.2 });
+  for (const [id, [ch, cap]] of Object.entries(LETTERS)) {
+    const sec = document.getElementById(id);
+    if (!sec) continue;
+    const L = el("span", "pv-letter", `${ch}<i></i><small>${cap}</small>`);
+    L.setAttribute("aria-hidden", "true");
+    L.style.right = id === "about" ? "auto" : "clamp(30px, 30vw, 520px)";
+    L.style.left = id === "about" ? "40%" : "";
+    L.style.top = id === "contact" ? "110px" : "70px";
+    sec.prepend(L);
+    letterObs.observe(L);
+  }
+
+  /* film-strip chapter cards between sections, PV subtitle style */
+  const CHAPTERS = [
+    ["projects", "Ideas become interfaces.", "CHAPTER 02 · WORKS"],
+    ["about", "Every builder begins somewhere.", "CHAPTER 03 · PROFILE"],
+    ["skills", "Tools are only a way of holding the idea.", "CHAPTER 04 · TOOLKIT"],
+    ["contact", "What should we build next?", "CHAPTER 05 · CONTACT"],
+  ];
+  const chObs = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.isIntersecting)), { threshold: 0.6 });
+  CHAPTERS.forEach(([id, line, cap], i) => {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    const c = el("div", "pv-chapter", `<span class="tc">SEQ.${String(i + 2).padStart(2, "0")}</span><p>${line}<small>${cap}</small></p><span class="tc r">00:0${i + 1}:${String(12 + i * 17).padStart(2, "0")}</span>`);
+    c.setAttribute("aria-hidden", "true");
+    sec.before(c);
+    chObs.observe(c);
+  });
+
+  /* rose-window halo behind the portrait */
+  const portrait = document.querySelector(".portrait-wrap");
+  if (portrait) {
+    let spokes = "";
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      spokes += `<line x1="${50 + Math.cos(a) * 14}" y1="${50 + Math.sin(a) * 14}" x2="${50 + Math.cos(a) * 48}" y2="${50 + Math.sin(a) * 48}"/>`;
+    }
+    const rose = el("div", "pv-rose", `<svg viewBox="0 0 100 100">${spokes}<circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="14"/></svg>`);
+    rose.setAttribute("aria-hidden", "true");
+    portrait.prepend(rose);
+  }
+
+  /* sniper-scope reticle over the project preview */
+  const visual = document.querySelector(".project-visual");
+  if (visual && fine) {
+    const scope = el("div", "pv-scope", "<b></b>");
+    visual.append(scope);
+    const read = scope.querySelector("b");
+    visual.addEventListener("pointermove", (e) => {
+      const r = visual.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      scope.style.transform = `translate(${x}px, ${y}px)`;
+      read.textContent = `${(x / r.width * 100).toFixed(1)} / ${(y / r.height * 100).toFixed(1)}`;
+    });
+  }
+  /* PV jump-cut when the project changes */
+  if (visual) {
+    const flash = el("i", "pv-flash"), slam = el("i", "pv-slam");
+    visual.append(flash, slam);
+    document.addEventListener("portfolio:project", () => {
+      if (!motionOn()) return;
+      slam.style.cssText = `left:${Math.random() * 60}%;top:${Math.random() * 50}%;width:${18 + Math.random() * 25}%;height:${25 + Math.random() * 40}%`;
+      for (const n of [flash, slam]) { n.classList.remove("go"); void n.offsetWidth; n.classList.add("go"); }
+    });
+  }
+
+  /* bird flocks crossing the screen now and then (PV birds) */
+  const bc = el("canvas");
+  bc.id = "pvBirds";
+  bc.setAttribute("aria-hidden", "true");
+  document.body.append(bc);
+  const bx = bc.getContext("2d");
+  let flock = [], bw = 0, bh = 0;
+  const bsize = () => { const d = Math.min(devicePixelRatio || 1, 2); bw = innerWidth; bh = innerHeight; bc.width = bw * d; bc.height = bh * d; bx.setTransform(d, 0, 0, d, 0, 0); };
+  bsize();
+  addEventListener("resize", bsize);
+  function launch() {
+    if (!motionOn() || document.hidden || flock.length) return;
+    const dir = Math.random() < 0.5 ? 1 : -1, y0 = bh * (0.15 + Math.random() * 0.45), n = 7 + Math.floor(Math.random() * 8);
+    // dark birds over light blueprint sections, white over black ones
+    const probe = document.elementFromPoint(bw / 2, y0)?.closest(".section");
+    const dark = probe && (probe.classList.contains("works") || probe.classList.contains("expertise"));
+    for (let i = 0; i < n; i++)
+      flock.push({ x: dir > 0 ? -60 - Math.random() * 220 : bw + 60 + Math.random() * 220, y: y0 + (Math.random() - 0.5) * 120,
+        v: (1.6 + Math.random() * 1.2) * dir, s: 5 + Math.random() * 7, ph: Math.random() * 6.28, rise: -0.15 - Math.random() * 0.25, dark });
+  }
+  setInterval(launch, 11000);
+  setTimeout(launch, 3500);
+  (function fly() {
+    requestAnimationFrame(fly);
+    if (!flock.length) return;
+    bx.clearRect(0, 0, bw, bh);
+    flock = flock.filter((b) => b.x > -320 && b.x < bw + 320);
+    for (const b of flock) {
+      b.x += b.v; b.y += b.rise + Math.sin(b.ph) * 0.3; b.ph += 0.22;
+      const w = Math.sin(b.ph) * b.s * 0.7;
+      bx.strokeStyle = b.dark ? "#16227fb0" : "#ffffffa0";
+      bx.lineWidth = 1.3;
+      bx.beginPath();
+      bx.moveTo(b.x - b.s, b.y - w);
+      bx.quadraticCurveTo(b.x - b.s * 0.4, b.y - w * 0.2, b.x, b.y);
+      bx.quadraticCurveTo(b.x + b.s * 0.4, b.y - w * 0.2, b.x + b.s, b.y - w);
+      bx.stroke();
+    }
+    if (!flock.length) bx.clearRect(0, 0, bw, bh);
+  })();
 })();
