@@ -275,7 +275,7 @@
     const label = ret.querySelector("span");
     addEventListener("pointermove", (e) => {
       ret.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      label.textContent = `X ${String(e.clientX).padStart(4, "0")} · Y ${String(Math.round(e.clientY + scrollY)).padStart(5, "0")}`;
+      label.textContent = `X ${String(Math.round(e.clientX)).padStart(4, "0")} · Y ${String(Math.round(e.clientY + scrollY)).padStart(5, "0")}`;
       ret.classList.toggle("hot", !!e.target.closest("a, button, [role=tab], canvas"));
     }, { passive: true });
   }
@@ -312,6 +312,19 @@
     h.classList.add("pv-wipe");
     io.observe(h);
   });
+
+  /* download CV: appears once cv.pdf is added to the site */
+  fetch("cv.pdf", { method: "HEAD" }).then((r) => {
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("pdf")) return;
+    const mk = (cls) => {
+      const a = el("a", cls, `<span><i class="fa-solid fa-file-arrow-down"></i> DOWNLOAD CV</span> ↓`);
+      a.href = "cv.pdf";
+      a.setAttribute("download", "Jonathan-Eldo-Kusuma-CV.pdf");
+      return a;
+    };
+    document.querySelector(".contact .socials")?.append(mk(""));
+    document.querySelector(".profile-copy .text-link")?.after(mk("text-link pv-cv"));
+  }).catch(() => {});
 
   /* =================== PV design language across the site =================== */
 
@@ -369,7 +382,7 @@
     visual.addEventListener("pointermove", (e) => {
       const r = visual.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       scope.style.transform = `translate(${x}px, ${y}px)`;
-      read.textContent = `${(x / r.width * 100).toFixed(1)} / ${(y / r.height * 100).toFixed(1)}`;
+      read.textContent = `${Math.round(x / r.width * 100)} / ${Math.round(y / r.height * 100)}`;
     });
   }
   /* PV jump-cut when the project changes */

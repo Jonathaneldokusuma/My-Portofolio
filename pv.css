@@ -287,3 +287,28 @@ html[data-motion="off"] #pvBirds, html.cine #pvBirds { display: none; }
   .cv-tc { left: 14px; bottom: calc(4vh - 6px); }
   .cv-end img { width: 78vw; }
 }
+
+/* portrait is solid: the rose window stays behind it */
+.portrait-wrap { isolation: isolate; background: #0b0b0c !important; }
+.portrait-wrap img { position: relative; z-index: 1; opacity: 1 !important; mix-blend-mode: normal !important; }
+.portrait-wrap .portrait-overlay, .portrait-wrap .portrait-label, .portrait-wrap .portrait-index, .portrait-wrap .portrait-cross { z-index: 2; }
+.pv-cv { margin-left: 28px; }
+
+/* project preview fits on phones */
+@media (max-width: 700px) {
+  .project-visual { min-height: 0 !important; }
+  #previewContent { overflow: hidden; }
+  .mock-dashboard { grid-template-columns: 1fr !important; }
+  .mock-sidebar { display: none !important; }
+  .mock-main { padding: 16px 14px !important; }
+  .mock-main h4 { font-size: 17px !important; }
+  .mock-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .mock-stats div { padding: 8px !important; min-width: 0; }
+  .mock-stats small { font-size: 6px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .mock-phones { transform: scale(0.82); transform-origin: top center; }
+  .preview-bar { font-size: 7px !important; gap: 8px; }
+  .preview-bar span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .preview-caption { font-size: 7px !important; }
+  .project-paging { padding: 14px 0 !important; }
+  .pv-cv { margin-left: 0; margin-top: 14px; display: inline-block; }
+}
