@@ -8,7 +8,6 @@
   /* ---- typewriter questions ---- */
   const QUESTIONS = {
     projects: "What turns an idea into an app?",
-    summon: "Is it luck, or is it pity?",
     about: "Why learn by building?",
     skills: "Why Figma before code?",
     contact: "What should we build next?",

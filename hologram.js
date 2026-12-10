@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const N = 2200,
+  const N = 3600,
     TAU = Math.PI * 2;
   let seed = 1937;
   const rand = () => {
@@ -644,6 +644,7 @@
     const unit = Math.min(w, h) * 0.36 * s.zoom,
       cx = w / 2,
       cy = h * 0.48;
+    ctx.globalCompositeOperation = "source-over";
     ctx.lineWidth = 0.65;
     ctx.strokeStyle = "rgba(161,161,161,.1)";
     const grid = Math.max(40, unit * 0.4);
@@ -692,6 +693,14 @@
       ctx.strokeStyle = `rgba(186,186,186,${0.35 * (1 - age / (w.big ? 1400 : 1000))})`;
       ctx.stroke();
     }
+    ctx.globalCompositeOperation = "lighter";
+    // halo: a tilted ring of orbiting motes above the model
+    const hr = unit * 0.55, hy = cy - unit * 1.02, spin = (moving ? t : 0) * 0.0006;
+    for (let k = 0; k < 90; k++) {
+      const a = (k / 90) * TAU + spin, z = Math.sin(a);
+      ctx.fillStyle = `rgba(200,215,255,${0.25 + (z + 1) * 0.3})`;
+      ctx.fillRect(cx + Math.cos(a + s.yaw) * hr, hy + z * hr * 0.16, 1.6, 1.6);
+    }
     for (let i = 0; i < N; i++) {
       const n = noise[i],
         p = i * 3;
@@ -739,15 +748,23 @@
       s.oy[i] = oy;
       const disp = Math.abs(ox) + Math.abs(oy);
       if (disp > 0.15) unsettled++;
+      const near = Math.max(0, Math.min(1, 0.5 - depth * 0.45)),
+        flick = 0.85 + 0.15 * Math.sin(t * 0.004 + n.phase * 9);
       ctx.fillStyle =
         disp > 3
-          ? `rgba(224,224,224,${Math.min(1, 0.6 + disp * 0.03)})`
+          ? `rgba(150,180,255,${Math.min(1, 0.55 + disp * 0.04)})`
           : band > 0.15
-            ? `rgba(186,186,186,${0.85 + band * 0.15})`
-            : `rgba(230,230,230,${0.65 + (depth + 1) * 0.1})`;
-      const size = (band > 0.1 || disp > 3 ? 1.8 : 1.25) * perspective;
+            ? `rgba(120,160,255,${0.7 + band * 0.3})`
+            : `rgba(235,240,255,${(0.25 + near * 0.7) * flick})`;
+      const size =
+        (band > 0.1 || disp > 3 ? 2 : 0.9 + near * 1.1) * perspective;
       ctx.fillRect(sx + ox, sy + oy, size, size);
+      if (near > 0.82 && (i & 7) === 0) {
+        ctx.fillStyle = "rgba(140,170,255,.08)";
+        ctx.fillRect(sx + ox - 2.5, sy + oy - 2.5, size + 5, size + 5);
+      }
     }
+    ctx.globalCompositeOperation = "source-over";
     s.settling = unsettled > 0;
     if (s.hover) {
       ctx.beginPath();
@@ -781,7 +798,7 @@
   let previous = 0;
   function frame(time) {
     requestAnimationFrame(frame);
-    if (document.hidden || time - previous < 32) return;
+    if (document.hidden || time - previous < 22) return;
     const dt = Math.min(time - previous, 50);
     previous = time;
     for (const s of scenes)

@@ -141,14 +141,7 @@
     if (invert) setTimeout(() => stage.classList.remove("is-inverted"), 260 + Math.random() * 500);
     qi = (qi + 1) % QUESTIONS.length;
     // the caption jumps to a new spot on every cut
-    const spots = innerWidth < 900
-      ? [[50, 52], [50, 30], [50, 66]]
-      : [[64, 56], [56, 22], [80, 32], [76, 72], [48, 40], [86, 54]];
-    let spot;
-    do spot = rnd(spots); while (q.dataset.spot === String(spot));
-    q.dataset.spot = String(spot);
-    q.style.left = spot[0] + "%";
-    q.style.top = spot[1] + "%";
+    // caption stays in a fixed subtitle slot under the model (no overlap)
     setTimeout(() => typeQuestion(QUESTIONS[qi]), 200);
     if (readout) decode(readout, 800);
   }

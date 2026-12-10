@@ -18,6 +18,9 @@
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="pv.css" />
+    <style>html.pv-pre body > :not(#pvIntro){visibility:hidden}html.pv-pre body{background:#000}</style>
+    <script>try{if(sessionStorage.getItem("pvIntroSeen")!=="1")document.documentElement.classList.add("pv-pre")}catch(e){}</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" />
     <script type="importmap">
@@ -34,6 +37,7 @@
     <script src="script.js" defer></script>
     <script src="hologram.js" defer></script>
     <script src="motion.js" defer></script>
+    <script src="pv.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
