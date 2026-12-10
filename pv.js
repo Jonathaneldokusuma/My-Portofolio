@@ -76,7 +76,7 @@
     const sub = (text, small) => {
       const p = $(".cv-sub");
       p.classList.remove("on");
-      setTimeout(() => { if (!done) { p.innerHTML = text ? `${text}<small>${small}</small>` : ""; p.classList.add("on"); } }, 180);
+      setTimeout(() => { if (!done) { p.innerHTML = text ? `${(window.jekT || String)(text)}<small>${small}</small>` : ""; p.classList.add("on"); } }, 180);
     };
     const at = (ms, fn) => setTimeout(() => !done && fn(), ms);
 
@@ -313,18 +313,19 @@
     io.observe(h);
   });
 
-  /* download CV: appears once cv.pdf is added to the site */
-  fetch("cv.pdf", { method: "HEAD" }).then((r) => {
-    if (!r.ok || !(r.headers.get("content-type") || "").includes("pdf")) return;
+  /* download CV (English / Indonesian, follows the language switch) */
+  {
+    const id = () => (window.jekLang ? window.jekLang() : "en") === "id";
     const mk = (cls) => {
       const a = el("a", cls, `<span><i class="fa-solid fa-file-arrow-down"></i> DOWNLOAD CV</span> ↓`);
-      a.href = "cv.pdf";
-      a.setAttribute("download", "Jonathan-Eldo-Kusuma-CV.pdf");
+      a.dataset.cv = "";
+      a.href = id() ? "cv-id.pdf" : "cv-en.pdf";
+      a.setAttribute("download", id() ? "CV_Jonathan_Eldo_Kusuma_ID.pdf" : "CV_Jonathan_Eldo_Kusuma_EN.pdf");
       return a;
     };
     document.querySelector(".contact .socials")?.append(mk(""));
     document.querySelector(".profile-copy .text-link")?.after(mk("text-link pv-cv"));
-  }).catch(() => {});
+  }
 
   /* =================== PV design language across the site =================== */
 

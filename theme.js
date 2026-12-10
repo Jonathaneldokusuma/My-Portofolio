@@ -29,7 +29,7 @@
     (entries) =>
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        typeInto(e.target, e.target.dataset.q);
+        typeInto(e.target, (window.jekT || String)(e.target.dataset.q));
       }),
     { threshold: 0.6 },
   );
@@ -44,7 +44,7 @@
     qObserver.observe(p);
   }
   const heroQ = document.getElementById("relicQuestion");
-  if (heroQ) setTimeout(() => typeInto(heroQ, heroQ.dataset.q), 900);
+  if (heroQ) setTimeout(() => typeInto(heroQ, (window.jekT || String)(heroQ.dataset.q)), 900);
 
   /* ---- blueprint diagrams on the paper sections ---- */
   const NS = "http://www.w3.org/2000/svg";

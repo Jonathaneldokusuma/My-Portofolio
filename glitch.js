@@ -142,7 +142,7 @@
     qi = (qi + 1) % QUESTIONS.length;
     // the caption jumps to a new spot on every cut
     // caption stays in a fixed subtitle slot under the model (no overlap)
-    setTimeout(() => typeQuestion(QUESTIONS[qi]), 200);
+    setTimeout(() => typeQuestion((window.jekT || String)(QUESTIONS[qi])), 200);
     if (readout) decode(readout, 800);
   }
   if (stage) {
