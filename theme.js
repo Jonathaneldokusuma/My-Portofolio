@@ -30,7 +30,6 @@
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
         typeInto(e.target, e.target.dataset.q);
-        qObserver.unobserve(e.target);
       }),
     { threshold: 0.6 },
   );
@@ -98,7 +97,9 @@
   const bpObserver = new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
-        if (e.isIntersecting) e.target.querySelector(".blueprint")?.classList.add("is-drawn");
+        const bp = e.target.querySelector(".blueprint");
+        if (e.isIntersecting) bp?.classList.add("is-drawn");
+        else if (motionOn()) bp?.classList.remove("is-drawn");
       }),
     { threshold: 0.12 },
   );

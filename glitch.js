@@ -38,7 +38,6 @@
     (es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       decode(e.target, e.target.matches("h1,h2") ? 900 : 600);
-      decObs.unobserve(e.target);
     }),
     { threshold: 0.5 },
   );

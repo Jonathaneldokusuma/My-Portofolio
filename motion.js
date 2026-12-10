@@ -34,10 +34,9 @@
   const observer = new IntersectionObserver(
     (entries) =>
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
+        // replays every time it scrolls back into view
+        if (entry.isIntersecting) entry.target.classList.add("is-visible");
+        else if (enabled) entry.target.classList.remove("is-visible");
       }),
     { threshold: 0.08, rootMargin: "0px 0px -20px 0px" },
   );

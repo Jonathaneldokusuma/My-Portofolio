@@ -48,13 +48,6 @@
       <div class="cv-block" style="right:9%;top:14%;width:10%;height:48%"></div>
       <div class="cv-block" style="left:34%;bottom:0;width:20%;height:30%"></div>
       <div class="cv-white"></div>
-      <section class="cv-card">
-        <i class="cv-slash a"></i><i class="cv-slash b"></i><i class="cv-ring"></i>
-        <p class="cv-tag">NEW DEVELOPER <span>// PORTFOLIO VOL.01</span></p>
-        <h2>Jonathan<br/><em>Eldo Kusuma</em></h2>
-        <p class="cv-jp">ジョナサン・エルド・クスマ <span>★★★★★</span></p>
-        <p class="cv-role">WEB &amp; MOBILE DEVELOPER × UI DESIGNER</p>
-      </section>
       <section class="cv-end"><img src="jek-logo.webp" alt="JEK" /></section>
       <p class="cv-sub"></p>
       <button type="button" class="cv-skip">SKIP ›</button>
@@ -68,7 +61,7 @@
     if (audio && audio.paused) audio.play().catch(() => {});
 
     // shot timeline (ms): [start, shot, length]
-    const SHOTS = [[1500, 1, 3300], [4800, 2, 3100], [7900, 3, 3000], [15400, 4, 1300]];
+    const SHOTS = [[1500, 1, 3300], [4800, 2, 3100], [7900, 3, 3000], [13000, 4, 1300]];
     (function tick() {
       if (done) return;
       const ms = performance.now() - t0;
@@ -95,12 +88,10 @@
     at(7800, () => { pulse(".cv-block", "flash"); on(".cv-schema"); });
     at(7950, () => sub("One idea. Many ways to hold it.", "WEB · MOBILE · DESIGN"));
     at(10800, () => { pulse(".cv-white", "flash"); on(".cv-schema", false); sub(""); });
-    at(10950, () => on(".cv-card"));
-    at(13300, () => pulse(".cv-white", "flash"));
-    at(13450, () => { on(".cv-card", false); on(".cv-end"); });
-    at(15300, () => { on(".cv-end", false); });
-    at(15900, () => root.classList.add("open"));
-    at(16700, finish);
+    at(10950, () => on(".cv-end"));
+    at(12900, () => { on(".cv-end", false); });
+    at(13500, () => root.classList.add("open"));
+    at(14300, finish);
 
     function finish() {
       if (done) return;
@@ -312,9 +303,8 @@
   const io = new IntersectionObserver(
     (entries) =>
       entries.forEach((en) => {
-        if (!en.isIntersecting) return;
+        if (!en.isIntersecting) return en.target.classList.remove("pv-in");
         en.target.classList.add("pv-in");
-        io.unobserve(en.target);
       }),
     { threshold: 0.6 },
   );

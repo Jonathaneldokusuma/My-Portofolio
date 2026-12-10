@@ -174,6 +174,11 @@ function init() {
   }
 
   function setModel(obj) {
+    // The Vityaz ships with an exploded dust cover (pp19dc) that duplicates the
+    // receiver top (pp19b.002) 0.2 units above it; drop it so nothing floats.
+    const extras = [];
+    obj.traverse((o) => o.isMesh && /pp19dc/i.test(o.name) && extras.push(o));
+    extras.forEach((o) => o.parent.remove(o));
     seatFloatingParts(obj);
     modelGroup.clear();
     obj.traverse((o) => {

@@ -185,7 +185,7 @@ $("copyEmail").addEventListener("click", async () => {
 const audio = $("backgroundAudio");
 audio.volume = 0.32;
 /* plays from 0:00, then loops LOOP_START..LOOP_END (seconds) */
-const LOOP_START = 30, LOOP_END = 90;
+const LOOP_START = 38.5, LOOP_END = 157; // loop 2:37 -> 0:38.5
 setInterval(() => { if (!audio.paused && audio.currentTime >= Math.min(LOOP_END, audio.duration || Infinity) - 0.05) audio.currentTime = LOOP_START; }, 40);
 // A new visit starts with sound enabled; muting lasts for the current visit.
 let musicEnabled = true;
