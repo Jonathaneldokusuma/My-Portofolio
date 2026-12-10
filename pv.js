@@ -373,18 +373,6 @@
     portrait.prepend(rose);
   }
 
-  /* sniper-scope reticle over the project preview */
-  const visual = document.querySelector(".project-visual");
-  if (visual && fine) {
-    const scope = el("div", "pv-scope", "<b></b>");
-    visual.append(scope);
-    const read = scope.querySelector("b");
-    visual.addEventListener("pointermove", (e) => {
-      const r = visual.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      scope.style.transform = `translate(${x}px, ${y}px)`;
-      read.textContent = `${Math.round(x / r.width * 100)} / ${Math.round(y / r.height * 100)}`;
-    });
-  }
   /* PV jump-cut when the project changes */
   if (visual) {
     const flash = el("i", "pv-flash"), slam = el("i", "pv-slam");

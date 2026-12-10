@@ -217,7 +217,6 @@ html[data-motion="off"] #pvAmbient, html[data-motion="off"] #pvReticle { display
 html[data-motion="off"] .pv-rose svg { animation: none; }
 
 /* scope reticle over project preview (PV sniper-scope shot) */
-.project-visual { cursor: none; }
 .pv-scope { position: absolute; z-index: 6; width: 150px; height: 150px; margin: -75px 0 0 -75px; left: 0; top: 0; pointer-events: none;
   border-radius: 50%; border: 1px solid #ffffffb0; box-shadow: 0 0 0 2000px #00000038, inset 0 0 30px #9fb4ff40; opacity: 0; transition: opacity 0.25s; }
 .pv-scope::before, .pv-scope::after { content: ""; position: absolute; background: #ffffffc0; }
@@ -312,3 +311,5 @@ html[data-motion="off"] #pvBirds, html.cine #pvBirds { display: none; }
   .project-paging { padding: 14px 0 !important; }
   .pv-cv { margin-left: 0; margin-top: 14px; display: inline-block; }
 }
+
+.pv-scope { display: none !important; }
