@@ -344,9 +344,61 @@ function init() {
   const v = new THREE.Vector3(), centerV = new THREE.Vector3();
   const clock = new THREE.Clock();
 
+  /* ---- cinema mode: scripted camera shots for the intro cutscene ---- */
+  let wasCine = false;
+  const look = new THREE.Vector3();
+  const ease = (x) => x * x * (3 - 2 * x);
+  function direct(c, t) {
+    if (!wasCine) {
+      wasCine = true;
+      const r = canvas.getBoundingClientRect();
+      renderer.setSize(r.width, r.height, false);
+      camera.aspect = r.width / r.height;
+      camera.updateProjectionMatrix();
+    }
+    root.position.set(0, 0, 0);
+    root.scale.setScalar(1);
+    const p = ease(Math.min(1, Math.max(0, c.p)));
+    let fov = 34;
+    if (c.shot === 1) {
+      // macro dolly along the barrel
+      pivot.rotation.set(0.05, 0, -0.04);
+      camera.position.set(-1.7 + p * 3.2, 0.12 + p * 0.1, 1.25 - p * 0.15);
+      look.set(-1.2 + p * 3, 0, 0);
+      burst = 0;
+      fov = 30;
+    } else if (c.shot === 2) {
+      // low angle push up to halo, wings opening
+      pivot.rotation.set(0, 0.25 - p * 0.25, 0);
+      camera.position.set(0.3 - p * 0.3, -1.6 + p * 0.9, 4.4 - p * 0.8);
+      look.set(0, 0.55 + p * 0.25, 0);
+      burst = 0.15 + p * 0.45;
+      fov = 38;
+    } else if (c.shot === 3) {
+      // slow wide orbit
+      const a = -0.7 + p * 1.3;
+      pivot.rotation.set(0, 0, -0.08);
+      camera.position.set(Math.sin(a) * 6.2, 0.35 + Math.sin(t * 0.6) * 0.05, Math.cos(a) * 6.2);
+      look.set(0, 0.2, 0);
+      burst = 0.2;
+      fov = 34;
+    } else {
+      // hold on a hero frame
+      pivot.rotation.set(0, 0.5 + p * 0.3, -0.1);
+      camera.position.set(0, 0.2, 6.4 - p * 0.6);
+      look.set(0, 0.15, 0);
+    }
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    camera.lookAt(look);
+  }
+
   function frame() {
     requestAnimationFrame(frame);
-    if (!visible || document.hidden) return;
+    const cine = window.relicCine;
+    if ((!visible && !(cine && cine.on)) || document.hidden) return;
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     const live = motionOn();
@@ -401,6 +453,16 @@ function init() {
     streaks.rotation.y = live ? t * 0.04 : 0;
     streaks.scale.setScalar(1 + burst);
 
+    if (cine && cine.on) {
+      direct(cine, t);
+      renderer.render(scene, camera);
+      return;
+    } else if (wasCine) {
+      wasCine = false;
+      camera.position.set(0, 0.15, 7);
+      camera.lookAt(0, 0, 0);
+      resize();
+    }
     renderer.render(scene, camera);
 
     /* callouts: project anchors to screen and fan labels around the model */

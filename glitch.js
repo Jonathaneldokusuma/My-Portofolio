@@ -69,7 +69,8 @@
   document.body.append(cut);
   const SIGNALS = ["SIGNAL.REPEAT.SIGNAL.", "LINK...RE-ESTABLISHED", "FRAME DROP / RESYNC", "ARCHIVE...DECRYPTING", "JEK / PROJECTION"];
   function screenCut(strength = 1) {
-    if (!motionOn()) return;
+    // disabled: full-screen bar cuts were too noisy; the intro cutscene covers this look
+    return;
     cut.innerHTML = "";
     const n = 4 + Math.floor(Math.random() * 5 * strength);
     for (let i = 0; i < n; i++) {

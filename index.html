@@ -19,8 +19,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="pv.css" />
-    <style>html.pv-pre body > :not(#pvIntro){visibility:hidden}html.pv-pre body{background:#000}</style>
-    <script>try{if(sessionStorage.getItem("pvIntroSeen")!=="1")document.documentElement.classList.add("pv-pre")}catch(e){}</script>
+    <script>try{if(sessionStorage.getItem("pvIntroSeen")!=="1")document.documentElement.classList.add("pv-pre","cine")}catch(e){}</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" />
     <script type="importmap">
@@ -453,46 +452,6 @@
               </div>
               <button id="worldBack">← ALL TOPICS</button>
             </article>
-          </div>
-          <div class="hologram lab-hologram">
-            <canvas
-              class="hologram-canvas"
-              tabindex="0"
-              role="img"
-              aria-label="Interactive particle hologram. Drag to rotate; use arrow keys to rotate, plus and minus to zoom, R to reset."
-            ></canvas
-            ><span class="hologram-top mono" data-holo-label
-              >JEK / IDENTITY</span
-            ><span class="hologram-bottom mono"
-              >BRUSH · TAP · HOLD · DRAG TO ROTATE</span
-            >
-            <div class="holo-controls" aria-label="Hologram controls">
-              <button data-holo-action="zoom-in" aria-label="Zoom in hologram">
-                +</button
-              ><button
-                data-holo-action="zoom-out"
-                aria-label="Zoom out hologram"
-              >
-                −</button
-              ><button
-                data-holo-action="pulse"
-                aria-label="Scatter and reassemble hologram"
-              >
-                PULSE</button
-              ><button
-                data-holo-action="reset"
-                aria-label="Reset hologram view"
-              >
-                RESET</button
-              ><button
-                data-holo-action="auto"
-                aria-label="Pause hologram rotation"
-                aria-pressed="true"
-              >
-                ROTATE ON
-              </button>
-            </div>
-            <span class="holo-state mono" role="status">IDENTITY / 100%</span>
           </div>
         </div>
         <div class="skill-grid">

@@ -21,126 +21,113 @@
     img.alt = "JEK";
   });
 
-  /* ---------- intro cutscene ---------- */
-  const SUBS = [
-    ["Why do we build?", "WHY DO WE BUILD"],
-    ["Why does an interface speak?", "SIGNAL / INTERFACE"],
-    ["One idea. Many ways to hold it.", "WEB · MOBILE · DESIGN"],
-  ];
+  /* ---------- intro: movie cutscene (autoplays, uses the real 3D gun + wings) ---------- */
+  const html = document.documentElement;
   let seen = false;
   try { seen = sessionStorage.getItem("pvIntroSeen") === "1"; } catch {}
 
-  function buildIntro(auto) {
+  function cutscene() {
+    if (document.getElementById("pvIntro")) return;
+    if (!motionOn()) { html.classList.remove("cine"); return; }
+    html.classList.add("cine");
+    scrollTo(0, 0);
     const root = el("div");
     root.id = "pvIntro";
-    root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", "Intro");
+    root.setAttribute("aria-label", "Intro cutscene");
     root.innerHTML = `
-      <div class="pv-shutter top"></div><div class="pv-shutter bot"></div>
-      <div class="pv-stage">
-        <svg class="pv-schema" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <circle cx="800" cy="450" r="300"/><circle cx="800" cy="450" r="190"/>
-          <line x1="0" y1="450" x2="1600" y2="450"/><line x1="800" y1="0" x2="800" y2="900"/>
-          <path d="M800 450 L1260 160 L1480 160"/><path d="M800 450 L340 720 L120 720"/>
-          <path d="M520 260 L1080 640 M1080 260 L520 640"/>
-          <text x="1270" y="150">JEK-001 / ORIGIN</text><text x="130" y="740">SEMARANG · ONLINE</text>
-        </svg>
-        <div class="pv-blue" style="left:0;top:0;width:18%;height:100%"></div>
-        <div class="pv-blue" style="right:8%;top:12%;width:9%;height:46%"></div>
-        <div class="pv-blue" style="left:30%;bottom:0;width:22%;height:24%"></div>
-        <div class="pv-halo"></div><div class="pv-halo r2"></div>
-        <div class="pv-streak"></div>
-        <img class="pv-logo" src="jek-logo.webp" alt="JEK" />
-        <p class="pv-sub"></p>
-      </div>
-      <div class="pv-gate">
-        <small>JONATHAN ELDO KUSUMA — PORTFOLIO / VOL. 01</small>
-        <button type="button">▷ ENTER</button>
-        <small class="pv-blink">SOUND ON · CLICK OR PRESS ANY KEY</small>
-      </div>
-      <p class="pv-count">SEQ <b>00</b> / 04</p>
-      <button type="button" class="pv-skip">SKIP ›</button>`;
+      <div class="cv-bar top"></div><div class="cv-bar bot"></div>
+      <div class="cv-black on"></div>
+      <p class="cv-credit">JONATHAN ELDO KUSUMA<small>PRESENTS</small></p>
+      <div class="cv-letters"><b style="left:18%;top:30%">J</b><b style="left:46%;top:62%">E</b><b style="left:74%;top:26%">K</b>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="20" y1="36" x2="40" y2="50"/><line x1="48" y1="66" x2="52" y2="52"/><line x1="76" y1="32" x2="60" y2="48"/></svg></div>
+      <svg class="cv-schema" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="800" cy="450" r="330"/><circle cx="800" cy="450" r="210"/><line x1="0" y1="450" x2="1600" y2="450"/>
+        <line x1="800" y1="0" x2="800" y2="900"/><path d="M800 450 L1240 170 L1480 170 M800 450 L360 730 L120 730"/>
+        <text x="1250" y="160">JEK-001 / ORIGIN</text><text x="130" y="750">SEMARANG · 07°S</text></svg>
+      <div class="cv-block" style="left:0;top:0;width:22%;height:100%"></div>
+      <div class="cv-block" style="right:9%;top:14%;width:10%;height:48%"></div>
+      <div class="cv-block" style="left:34%;bottom:0;width:20%;height:30%"></div>
+      <div class="cv-white"></div>
+      <section class="cv-card">
+        <i class="cv-slash a"></i><i class="cv-slash b"></i><i class="cv-ring"></i>
+        <p class="cv-tag">NEW DEVELOPER <span>// PORTFOLIO VOL.01</span></p>
+        <h2>Jonathan<br/><em>Eldo Kusuma</em></h2>
+        <p class="cv-jp">ジョナサン・エルド・クスマ <span>★★★★★</span></p>
+        <p class="cv-role">WEB &amp; MOBILE DEVELOPER × UI DESIGNER</p>
+      </section>
+      <section class="cv-end"><img src="jek-logo.webp" alt="JEK" /></section>
+      <p class="cv-sub"></p>
+      <button type="button" class="cv-skip">SKIP ›</button>
+      <span class="cv-tc">00:00:00</span>`;
     document.body.append(root);
-    document.documentElement.classList.remove("pv-pre");
-    document.documentElement.style.overflow = "hidden";
-    const $ = (s) => root.querySelector(s);
-    let finished = false, started = false;
+    html.classList.remove("pv-pre");
+    const $ = (q) => root.querySelector(q);
+    const cine = (window.relicCine = { on: true, shot: 0, p: 0 });
+    let done = false, t0 = performance.now();
+    const audio = document.getElementById("backgroundAudio");
+    if (audio && audio.paused) audio.play().catch(() => {});
+
+    // shot timeline (ms): [start, shot, length]
+    const SHOTS = [[1500, 1, 3300], [4800, 2, 3100], [7900, 3, 3000], [15400, 4, 1300]];
+    (function tick() {
+      if (done) return;
+      const ms = performance.now() - t0;
+      for (const [s, shot, len] of SHOTS) if (ms >= s && ms < s + len) { cine.shot = shot; cine.p = (ms - s) / len; }
+      const f = Math.floor((ms % 1000) / 41.7);
+      $(".cv-tc").textContent = `00:${String(Math.floor(ms / 1000)).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+      requestAnimationFrame(tick);
+    })();
+
+    const on = (q, v = true) => root.querySelectorAll(q).forEach((n) => n.classList.toggle("on", v));
+    const pulse = (q, cls = "go") => root.querySelectorAll(q).forEach((n, i) => setTimeout(() => { n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); }, i * 90));
+    const sub = (text, small) => {
+      const p = $(".cv-sub");
+      p.classList.remove("on");
+      setTimeout(() => { if (!done) { p.innerHTML = text ? `${text}<small>${small}</small>` : ""; p.classList.add("on"); } }, 180);
+    };
+    const at = (ms, fn) => setTimeout(() => !done && fn(), ms);
+
+    at(200, () => on(".cv-credit"));
+    at(1300, () => on(".cv-credit", false));
+    at(1500, () => { on(".cv-black", false); on(".cv-letters"); sub("Why do we build?", "WHY DO WE BUILD"); });
+    at(4700, () => { pulse(".cv-white", "flash"); on(".cv-letters", false); });
+    at(4850, () => sub("Why does an interface speak?", "SIGNAL / INTERFACE"));
+    at(7800, () => { pulse(".cv-block", "flash"); on(".cv-schema"); });
+    at(7950, () => sub("One idea. Many ways to hold it.", "WEB · MOBILE · DESIGN"));
+    at(10800, () => { pulse(".cv-white", "flash"); on(".cv-schema", false); sub(""); });
+    at(10950, () => on(".cv-card"));
+    at(13300, () => pulse(".cv-white", "flash"));
+    at(13450, () => { on(".cv-card", false); on(".cv-end"); });
+    at(15300, () => { on(".cv-end", false); });
+    at(15900, () => root.classList.add("open"));
+    at(16700, finish);
 
     function finish() {
-      if (finished) return;
-      finished = true;
+      if (done) return;
+      done = true;
+      cine.on = false;
       try { sessionStorage.setItem("pvIntroSeen", "1"); } catch {}
-      root.classList.add("open");
-      document.documentElement.style.overflow = "";
+      root.classList.add("open", "gone");
+      html.classList.remove("cine");
       document.dispatchEvent(new CustomEvent("pv:introdone"));
-      setTimeout(() => root.remove(), 1000);
-      window.removeEventListener("keydown", onKey);
+      setTimeout(() => root.remove(), 700);
+      removeEventListener("keydown", onKey);
     }
-    const count = (n) => ($(".pv-count b").textContent = String(n).padStart(2, "0"));
-    async function sub(i) {
-      const p = $(".pv-sub");
-      p.classList.remove("on");
-      await wait(220);
-      if (finished) return;
-      p.innerHTML = `${SUBS[i][0]}<small>${SUBS[i][1]}</small>`;
-      p.classList.add("on");
-    }
-    async function play() {
-      if (started) return;
-      started = true;
-      $(".pv-gate").classList.add("gone");
-      // starts the soundtrack (script.js listens for any pointerdown; also nudge it)
-      const audio = document.getElementById("backgroundAudio");
-      if (audio && audio.paused) audio.play().catch(() => {});
-      if (!motionOn()) return finish();
-      const blues = root.querySelectorAll(".pv-blue");
-      count(1);
-      $(".pv-streak").classList.add("go");
-      await wait(250);
-      $(".pv-logo").classList.add("go");
-      root.querySelectorAll(".pv-halo").forEach((h) => h.classList.add("go"));
-      await wait(1300);
-      if (finished) return;
-      count(2);
-      sub(0);
-      await wait(1700);
-      if (finished) return;
-      count(3);
-      blues.forEach((b, i) => setTimeout(() => { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }, i * 120));
-      $(".pv-schema").classList.add("on");
-      sub(1);
-      await wait(1800);
-      if (finished) return;
-      count(4);
-      sub(2);
-      await wait(1700);
-      if (finished) return;
-      blues.forEach((b) => { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); });
-      $(".pv-logo").classList.add("out");
-      await wait(380);
-      finish();
-    }
-    const onKey = (e) => {
-      if (e.key === "Escape") return finish();
-      if (!started) play();
-    };
-    $(".pv-gate button").addEventListener("click", play);
-    root.addEventListener("pointerdown", (e) => { if (!e.target.closest(".pv-skip")) play(); });
-    $(".pv-skip").addEventListener("click", () => { play(); finish(); });
-    window.addEventListener("keydown", onKey);
-    if (auto) play();
+    const onKey = (e) => e.key === "Escape" && finish();
+    addEventListener("keydown", onKey);
+    $(".cv-skip").addEventListener("click", finish);
   }
-  if (!seen) buildIntro(false);
-  else document.documentElement.classList.remove("pv-pre");
-  // clicking the logo replays the cutscene
+  if (!seen) cutscene();
+  else html.classList.remove("pv-pre", "cine");
+  // clicking the logo at the top replays the cutscene
   document.querySelectorAll(".brand").forEach((b) =>
     b.addEventListener("click", (e) => {
-      if (!document.getElementById("pvIntro") && scrollY < 40) {
-        e.preventDefault();
-        buildIntro(true);
-      }
+      if (scrollY < 40 && !document.getElementById("pvIntro")) { e.preventDefault(); cutscene(); }
     }),
   );
+
+  /* hide the system cursor; the crosshair replaces it */
+  if (fine) html.classList.add("pv-nocursor");
 
   /* ---------- ambient loop: drifting feathers + halo shards ---------- */
   const cv = el("canvas");
