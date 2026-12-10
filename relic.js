@@ -393,6 +393,11 @@ function init() {
       camera.position.set(0, 0.2, 6.4 - p * 0.6);
       look.set(0, 0.15, 0);
     }
+    // portrait phones: pull the camera back so the shot isn't cropped
+    if (camera.aspect < 1) {
+      const k = Math.min(2.2, 1 / camera.aspect) * 0.85;
+      camera.position.sub(look).multiplyScalar(k).add(look);
+    }
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();

@@ -250,3 +250,40 @@ html[data-motion="off"] .pv-rose svg { animation: none; }
 html[data-motion="off"] #pvBirds, html.cine #pvBirds { display: none; }
 @media (prefers-reduced-motion: reduce) { #pvBirds { display: none; } .pv-letter { transition: none; } }
 @media (max-width: 900px) { .pv-letter { font-size: 120px; } .pv-letter i, .pv-letter small { display: none; } .pv-rose { width: 120%; } }
+
+/* =====================================================================
+   PHONE FIT
+   ===================================================================== */
+@media (max-width: 700px) {
+  .works, .profile, .expertise, .contact { padding: 96px 20px 80px !important; }
+  .hero-coordinate { display: none !important; }
+  .relic-question { top: auto !important; bottom: 47% !important; font-size: 17px; max-width: 80vw; }
+  .relic-hint { display: none; }
+  .pv-letter { font-size: 84px !important; top: 64px !important; right: 18px !important; left: auto !important; opacity: 0.08; }
+  .pv-letter.on { opacity: 0.12; transform: none; }
+  .pv-chapter { height: 92px; padding: 0 20px; }
+  .pv-chapter .tc, .pv-chapter::before, .pv-chapter::after { display: none; }
+  .pv-chapter p { font-size: 16px; }
+  .project-tabs { scrollbar-width: none; }
+  .project-tabs::-webkit-scrollbar { display: none; }
+  .skill-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+  .skill-grid article { padding: 26px 22px 30px !important; }
+  .skill-grid article p br { display: none; }
+  .section-heading { margin: 26px 0 40px !important; }
+  .section-heading h2 { font-size: clamp(44px, 13vw, 64px) !important; }
+  .holo-lab.world-lab { padding: 26px 20px !important; }
+  .profile-copy dl > div { grid-template-columns: 1fr !important; gap: 6px; }
+  .contact h2 { font-size: clamp(46px, 14vw, 70px) !important; }
+  .contact .socials { display: grid !important; grid-template-columns: 1fr; gap: 10px; }
+  .contact .socials > * { justify-content: space-between; }
+  .contact footer { flex-direction: column; align-items: flex-start; }
+  .model-credits { white-space: normal !important; line-height: 1.7; }
+  .pv-rose { width: 115%; opacity: 0.4; }
+  /* cutscene on phones */
+  .cv-bar { height: 8vh; }
+  .cv-letters b { font-size: 64px; }
+  .cv-sub { bottom: calc(8vh + 18px); font-size: 15px; }
+  .cv-skip { bottom: calc(4vh - 16px); right: 14px; }
+  .cv-tc { left: 14px; bottom: calc(4vh - 6px); }
+  .cv-end img { width: 78vw; }
+}
